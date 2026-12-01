@@ -10,8 +10,8 @@
   --gold: #eaca9e;
   --rule: #d5ccb7;
   --track: #a6af99;
-  --coast-paper-near: 96%;
-  --coast-paper-far: 86%;
+  --coast-paper-near: 71%;
+  --coast-paper-far: 65%;
   --gutter: clamp(1rem, 4.3vw, 4.2rem);
   --width: 1260px;
   --mast-min-height: 63px;
@@ -83,7 +83,7 @@ a,button,summary { -webkit-tap-highlight-color: transparent; }
   height: min(100%,43rem);
 }
 .scenery-place::after {
-  background: linear-gradient(180deg,#f7f2e6de,#f7f2e6df 44%,var(--paper));
+  background: linear-gradient(180deg,#f7f2e6d9,#f7f2e6a8 37%,var(--paper));
 }
 main [id] { scroll-margin-block-start: calc(var(--mast-height) + 19px); }
 .enhanced main :is(.city-chapter,.day-page,.day-stage,.activity,.fallback)[id] {

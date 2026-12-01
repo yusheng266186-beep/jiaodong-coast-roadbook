@@ -5,8 +5,8 @@
     --gutter: max(clamp(1rem,5vw,1.8rem),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
     --mast-min-height: 52px;
     --phone-dock: 3.45rem;
-    --coast-paper-near: 96%;
-    --coast-paper-far: 88%;
+    --coast-paper-near: 73%;
+    --coast-paper-far: 68%;
     --phone-title-weight: 475;
     --phone-label-weight: 500;
     --phone-meta-size: .8rem;

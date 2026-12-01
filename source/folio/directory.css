@@ -338,7 +338,7 @@
   background: var(--paper);
 }
 .place-viewer:has(.scenery[data-scene]) .place-viewer-head {
-  background: color-mix(in srgb,var(--paper) 93%,transparent);
+  background: color-mix(in srgb,var(--paper) 79%,transparent);
 }
 .place-viewer-head h2 { font-size: clamp(1.28rem,4.5vw,2.05rem); font-weight: 560; letter-spacing: -.012em; overflow-wrap: anywhere; }
 .place-viewer-head button { flex: 0 0 auto; }
@@ -347,7 +347,7 @@
 .place-viewer-content { padding: 0 clamp(.95rem,3.25vw,1.8rem) calc(1.45rem + env(safe-area-inset-bottom,0px)); }
 .place-viewer-content:has(.place-media:not([hidden])) { display: grid; grid-template-columns: minmax(0,.96fr) minmax(0,1.04fr); align-items: start; gap: clamp(1rem,3vw,2.12rem); }
 .place-viewer:has(.place-media[hidden]) { width: min(37rem,calc(100% - 2.4rem)); }
-.place-media-frame { position: relative; min-width: 0; background: #e8e8dc; touch-action: pan-y; }
+.place-media-frame { position: relative; min-width: 0; background: #e7e5d8a8; touch-action: pan-y; }
 .place-media-frame img { aspect-ratio: 1.35; object-fit: contain; }
 .place-media-frame:not([data-state="ready"]) img { visibility: hidden; }
 .place-photo-status,.place-photo-retry {
