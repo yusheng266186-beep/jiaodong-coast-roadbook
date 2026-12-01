@@ -179,6 +179,7 @@
             <p class="chapter-deck">按预订顺序走，查五六人预算，把行程和票证提前存到手机。</p>
           </div>
           <nav class="chapter-actions" aria-label="行前速查">
+            <a class="text-action phone-only" href="#route-coast--tasks">预订清单</a>
             <a class="text-action" href="#trip-budget">看预算</a>
             $offline
           </nav>
@@ -202,7 +203,11 @@
       <div class="shell">
         <header class="chapter-head">
           <h2 class="chapter-title" id="return-title"><span class="motif chapter-mark motif-return" aria-hidden="true"></span>从烟台回自贡</h2>
-          <a class="text-action" href="#route-coast--day-8">返程当天完整安排</a>
+          <nav class="chapter-actions" aria-label="返程速查">
+            <a class="text-action phone-only" href="#return-addresses">接驳地址</a>
+            <a class="text-action phone-only js-only" href="#return-calculator">出门试算</a>
+            <a class="text-action" href="#route-coast--day-8">看第 8 天</a>
+          </nav>
         </header>
         $returning
       </div>
@@ -233,6 +238,7 @@
       <button type="button" id="place-back" class="round-action viewer-close" aria-label="关闭地点详情" autofocus></button>
     </header>
     <div class="place-viewer-content">
+      <div class="place-viewer-quick phone-only" id="place-viewer-quick"></div>
       <section class="place-media" id="place-viewer-picture" aria-label="地点图集" hidden>
         <div class="place-media-frame">
           <img alt="" decoding="async">

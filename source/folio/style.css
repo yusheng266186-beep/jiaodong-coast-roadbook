@@ -530,11 +530,30 @@ main [id] { scroll-margin-block-start: calc(var(--mast-height) + 19px); }
 .day-story { margin-block: .45rem 1rem; max-inline-size: 29em; }
 .day-guidance {
   margin-block: .68rem 1rem;
-  padding: .75rem clamp(.85rem,2vw,1.28rem) .38rem;
+  padding: 0 clamp(.85rem,2vw,1.28rem);
   background: #f4ead8;
   border-inline-start: 2px solid #a85f46;
 }
-.day-guidance h4 { font: 590 1.06rem/1.5 var(--display); color: var(--clay-dark); margin-block-end: .36rem; }
+.day-guidance > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem;
+  min-height: 44px;
+  padding-block: .41rem;
+  color: var(--clay-dark);
+}
+.day-guidance h4 { font: 590 1.06rem/1.5 var(--display); }
+:is(.day-guidance,.meal-plan) > summary::after {
+  content: "";
+  flex: 0 0 .45rem;
+  height: .45rem;
+  margin-inline-end: .15rem;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  rotate: 45deg;
+}
+:is(.day-guidance,.meal-plan)[open] > summary::after { rotate: 225deg; }
 .day-guidance .text-action { font-size: .83rem; }
 .day-heading + .button { margin: .1rem 0 .28rem; }
 .day-controls,.food-actions,.actions,.return-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .99rem; }
@@ -727,8 +746,14 @@ select { appearance: none; padding-inline-end: 1.52rem; text-overflow: ellipsis;
 .place-note > div { color: var(--muted); padding: .29rem .4rem; border-left: 2px solid #bdcab6; font-size: .92rem; }
 .empty { padding-block: .9rem; color: var(--muted); }
 
-.return-grid { display: grid; grid-template-columns: minmax(0,1.28fr) minmax(0,.72fr); gap: clamp(1.2rem,3.7vw,3.1rem); }
-.return-main { min-width: 0; }
+.return-grid {
+  display: grid;
+  grid-template-areas: "main endpoints" "planner endpoints";
+  grid-template-columns: minmax(0,1.28fr) minmax(0,.72fr);
+  grid-template-rows: auto 1fr;
+  gap: .5rem clamp(1.2rem,3.7vw,3.1rem);
+}
+.return-main { grid-area: main; min-width: 0; }
 .return-ticket {
   padding: .8rem clamp(.9rem,2.2vw,1.7rem) .88rem;
   border-block-start: 2px solid #688a7c;
@@ -785,6 +810,7 @@ select { appearance: none; padding-inline-end: 1.52rem; text-overflow: ellipsis;
 .return-times dd { color: var(--ink); font: 650 clamp(1.22rem,2.2vw,1.59rem)/1.3 var(--display); }
 .ticket-note,.planner-note { font-size: .88rem; line-height: 1.64; color: var(--muted); margin-block: .52rem .3rem; }
 .endpoints {
+  grid-area: endpoints;
   display: grid;
   align-content: start;
   min-width: 0;
@@ -796,7 +822,7 @@ select { appearance: none; padding-inline-end: 1.52rem; text-overflow: ellipsis;
 .endpoint + .endpoint { border-block-start: 1px solid var(--chapter-rule); padding-block-start: .67rem; }
 .endpoint h4 { font: 650 1.05rem/1.39 var(--reading); margin-block: .16rem; }
 .return-extra { margin-top: .36rem; }
-.return-planner { margin-top: 1rem; }
+.return-planner { grid-area: planner; align-self: start; min-width: 0; margin-top: .5rem; }
 .return-planner .sheet-body { padding-block: .18rem .85rem; }
 .planner-note { margin-block: 0 .7rem; max-inline-size: 34em; }
 .departure-form { display: grid; grid-template-columns: minmax(0,.74fr) minmax(0,1fr); align-items: end; gap: .4rem .67rem; }
@@ -943,7 +969,11 @@ select { appearance: none; padding-inline-end: 1.52rem; text-overflow: ellipsis;
   .scenery-page > img { object-position: 54% 48%; }
   .place-controls { grid-template-columns: minmax(0,.91fr) minmax(0,1.09fr); gap: .33rem .83rem; }
   #place-count { grid-column: 1/-1; justify-self: start; margin-bottom: 0; }
-  .return-grid { gap: 1.5rem; }
+  .return-grid {
+    grid-template-areas: "main" "endpoints" "planner";
+    grid-template-rows: auto;
+    gap: 1.5rem;
+  }
   .endpoints {
     border-inline-start: 0;
     border-block-start: 1px solid var(--chapter-rule);

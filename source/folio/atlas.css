@@ -113,15 +113,20 @@
 .atlas-turn [data-atlas-step="-1"]::before { transform: translateX(1px) rotate(-135deg); }
 .day-page {
   display: grid;
+  grid-template-areas: "brief route" "companion route";
   grid-template-columns: minmax(0,.73fr) minmax(0,1fr);
+  grid-template-rows: auto 1fr;
   align-items: start;
-  gap: clamp(1.35rem,6vw,5.5rem);
+  column-gap: clamp(1.35rem,6vw,5.5rem);
   margin: 0;
   padding-block: clamp(1.6rem,4.4vw,3.7rem);
   border-block-start: 1px solid var(--chapter-rule);
 }
 .day-page:first-child { padding-block-start: .65rem; border-block-start: 0; }
-.day-brief,.day-route { min-width: 0; }
+.day-brief,.day-route,.day-companion { min-width: 0; }
+.day-brief { grid-area: brief; }
+.day-route { grid-area: route; }
+.day-companion { grid-area: companion; }
 .day-illustration { margin-block: clamp(.7rem,1.7vw,1.15rem) .45rem; }
 .day-illustration-link { display: block; }
 .day-illustration img {
@@ -139,7 +144,7 @@
 }
 .day-illustration-link:hover > span { color: var(--clay-dark); }
 .day-illustration-link > span > span { padding-inline: .4rem; font-size: 1.02rem; }
-.day-brief .day-stay { margin-block: .24rem .8rem; border: 0; padding: 0; }
+.day-companion .day-stay { margin-block: .24rem .8rem; border: 0; padding: 0; }
 .day-controls {
   justify-content: space-between;
   gap: 0 .65rem;
@@ -216,6 +221,10 @@
 
 @media (max-width: 760px) {
   .day-page,.longer-route { grid-template-columns: minmax(0,1fr); gap: 1rem; }
+  .day-page {
+    grid-template-areas: "brief" "route" "companion";
+    grid-template-rows: auto;
+  }
   .day-route { border-block-start: 1px solid var(--chapter-rule); }
   .day-illustration img { aspect-ratio: 2.35; }
 }

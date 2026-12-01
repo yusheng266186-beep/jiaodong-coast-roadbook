@@ -5,7 +5,7 @@
   const storageKey = "travel-roadbook.v1." + data.trip.id;
   const mast = document.querySelector(".mast");
   const cover = document.querySelector(".cover-spread");
-  const phoneLayout = matchMedia("(max-width: 700px)");
+  const phoneLayout = matchMedia("screen and (max-width: 700px)");
   const dayPages = Array.from(document.querySelectorAll("[data-day-page]"));
   const dayRail = document.querySelector(".day-nav");
   const dayNavigation = dayRail.parentElement;
@@ -31,6 +31,7 @@
   const placeViewerTitle = document.getElementById("place-viewer-title");
   const placeViewerPicture = document.getElementById("place-viewer-picture");
   const placeViewerInfo = document.getElementById("place-viewer-info");
+  const placeViewerQuick = document.getElementById("place-viewer-quick");
   const viewerAddress = document.getElementById("place-viewer-address");
   const media = JSON.parse(document.getElementById("place-media-data").textContent);
   const artImages = new Map(Array.from(document.querySelectorAll("figure[data-art]"), figure =>
@@ -59,12 +60,14 @@
   const placeFilters = Array.from(document.querySelectorAll("[data-place-filter]"));
   const views = new Map(Array.from(document.querySelectorAll("[data-guide-view]"), view => [view.dataset.guideView, view]));
   const sceneryStops = new Map([...views].map(([id, view]) => [id, [...view.querySelectorAll("[data-scenery]")]]));
-  const sectionIndexes = new Map([...document.querySelectorAll("[data-section-index]")].map(index => [
-    index.closest("[data-guide-view]").dataset.guideView,
-    [...index.querySelectorAll("a[href^='#']")].map(link => ({
+  const sectionIndexes = new Map([...document.querySelectorAll("[data-section-index]")].map(nav => [
+    nav.closest("[data-guide-view]").dataset.guideView,
+    {nav, entries:[...nav.querySelectorAll("a[href^='#']")].map(link => ({
       link, target:document.getElementById(link.hash.slice(1))
-    }))
+    }))}
   ]));
+  const mealPlans = [...document.querySelectorAll(".meal-plan")];
+  const phoneMealChoices = new WeakMap();
   const coastScenery = sceneryStage(document.getElementById("coast-scenery"));
   const placeScenery = sceneryStage(document.getElementById("place-scenery"));
   const navLinks = Array.from(document.querySelectorAll("[data-guide-tab]"));
@@ -301,13 +304,27 @@
     placeScenery(scene, () => source);
   }
 
+  function arrangePlaceAddress() {
+    const facts = placeViewerInfo.querySelector(".place-facts");
+    const address = placeViewer.querySelector(".place-address");
+    if (!facts || !address) return;
+    const parent = phoneLayout.matches ? placeViewerQuick : facts;
+    if (address.parentElement === parent) return;
+    const focused = document.activeElement;
+    if (phoneLayout.matches) parent.append(address);
+    else facts.querySelector(".place-reason").after(address);
+    if (address.contains(focused)) focused.focus({preventScroll:true});
+  }
+
   function showPlace(card, imageIndex) {
     const id = card.id.slice(6);
     if (id !== placeViewer.dataset.place) placeScenery(null);
     placeViewer.dataset.place = id;
     placeViewer.dataset.kind = card.closest(".place-entry").dataset.kind;
     placeViewerTitle.textContent = card.querySelector("h4").textContent;
+    placeViewerQuick.replaceChildren();
     placeViewerInfo.replaceChildren(card.querySelector(".place-facts").cloneNode(true));
+    arrangePlaceAddress();
     gallery = (media.places[id] || []).map(key => media.photos[key]).filter(photoSource);
     placeViewerPicture.hidden = gallery.length === 0;
     photoControls.hidden = gallery.length < 2;
@@ -362,7 +379,16 @@
   function measureBars() {
     root.style.setProperty("--mast-height", mast.offsetHeight + "px");
     root.style.setProperty("--day-rail-height", dayNavigation.offsetHeight + "px");
+    for (const {nav} of sectionIndexes.values()) {
+      nav.parentElement.style.setProperty("--city-rail-height", nav.offsetHeight + "px");
+    }
     revealDay();
+  }
+
+  function arrangeMealPlans() {
+    for (const plan of mealPlans) {
+      plan.open = !phoneLayout.matches || !!phoneMealChoices.get(plan) || plan.contains(document.activeElement);
+    }
   }
 
   function setMapDay(number) {
@@ -418,23 +444,24 @@
       return;
     }
     const index = sectionIndexes.get(section);
+    const cityLine = index && phoneLayout.matches ? line + index.nav.offsetHeight : line;
     if (index) {
-      const selected = index.findLast(entry => entry.target.getBoundingClientRect().top <= line);
-      for (const entry of index) {
+      const selected = index.entries.findLast(entry => entry.target.getBoundingClientRect().top <= cityLine);
+      for (const entry of index.entries) {
         if (entry === selected) entry.link.setAttribute("aria-current", "location");
         else entry.link.removeAttribute("aria-current");
       }
     }
-    const dayLine = section === "routes" ? line + dayNavigation.offsetHeight : line;
-    const scene = sceneryStops.get(section).findLast(stop => stop.getBoundingClientRect().top <= dayLine);
+    const readingLine = section === "routes" ? line + dayNavigation.offsetHeight : cityLine;
+    const scene = sceneryStops.get(section).findLast(stop => stop.getBoundingClientRect().top <= readingLine);
     const atlas = section === "routes" && atlasDetails.open ? routeAtlas.getBoundingClientRect() : null;
-    const mapArt = atlas && atlas.bottom > dayLine && atlas.top < innerHeight * .7
+    const mapArt = atlas && atlas.bottom > readingLine && atlas.top < innerHeight * .7
       ? atlasPages[Number(routeAtlas.dataset.activeDay) - 1].querySelector("figure[data-art]").dataset.art
       : null;
     const art = mapArt || scene?.dataset.scenery || views.get(section).dataset.scenery || "oldtown";
     coastScenery(art, () => artImages.get(art)?.src);
     if (section !== "routes") return;
-    const current = dayPages.findLast(page => page.getBoundingClientRect().top <= dayLine);
+    const current = dayPages.findLast(page => page.getBoundingClientRect().top <= readingLine);
     const extra = scene?.id === "extra-day";
     const day = extra ? 0 : Number(current?.dataset.dayPage || 1);
     if (activeDay === day) return;
@@ -593,11 +620,23 @@
   history.scrollRestoration = "manual";
   routeBack.addEventListener("click", () => history.back());
   if (readStorage(storageKey + ".motion") === "reduced") root.dataset.motion = "reduced";
+  if (matchMedia("screen and (max-width: 365px)").matches) {
+    for (const guidance of document.querySelectorAll(".day-guidance")) guidance.open = false;
+  }
+  arrangeMealPlans();
+  phoneLayout.addEventListener("change", ({matches}) => {
+    if (!matches) {
+      for (const plan of mealPlans) phoneMealChoices.set(plan, plan.open);
+    }
+    arrangeMealPlans();
+    arrangePlaceAddress();
+  });
   measureBars();
   if (typeof ResizeObserver !== "undefined") {
     const bars = new ResizeObserver(measureBars);
     bars.observe(mast);
     bars.observe(dayNavigation);
+    for (const {nav} of sectionIndexes.values()) bars.observe(nav);
   }
   setMapDay(1);
   atlasDetails.addEventListener("toggle", scheduleReading);
@@ -651,7 +690,7 @@
   });
   placeViewer.addEventListener("close", () => { ++photoRevision; photoGesture = null; });
   viewerAddress.addEventListener("click", () => {
-    const address = placeViewerInfo.querySelector(".place-address");
+    const address = placeViewer.querySelector(".place-address");
     const heading = address.querySelector("h3");
     heading.tabIndex = -1;
     heading.focus({preventScroll:true});
@@ -874,7 +913,7 @@
 
   let openedForPrint = [];
   window.addEventListener("beforeprint", () => {
-    for (const details of document.querySelectorAll(".day-page details:not([open]), .preparation details:not([open]), .dish-details:not([open])")) {
+    for (const details of document.querySelectorAll(".day-page details:not([open]), .preparation details:not([open]), .meal-plan:not([open]), .dish-details:not([open])")) {
       details.open = true;
       openedForPrint.push(details);
     }

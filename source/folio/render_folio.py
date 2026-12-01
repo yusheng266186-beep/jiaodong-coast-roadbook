@@ -449,8 +449,8 @@ class FieldGuide:
         day_story = paragraph(day.get("story", ""), "day-story")
         decision, item_id, action = DAY_DECISIONS[number - 1]
         guidance = (
-            f'<div class="day-guidance"><h4>{quoted(decision)}</h4>'
-            f'{paragraph(day.get("focus", ""), "day-focus")}{link("#" + self.event_id(item_id), action)}</div>'
+            f'<details class="day-guidance" open><summary><h4>{quoted(decision)}</h4></summary>'
+            f'{paragraph(day.get("focus", ""), "day-focus")}{link("#" + self.event_id(item_id), action)}</details>'
         )
         expand = (
             f'<button class="detail-toggle js-only" type="button" data-day-expand '
@@ -460,11 +460,12 @@ class FieldGuide:
             f'<article class="day-page" id="{day_id}" data-day-page="{number}" '
             f'data-scenery="{DAY_ART[number - 1][0]}" data-day-label="{quoted(DAY_INDEX_LABELS.get(day["label"], day["label"]))}" aria-labelledby="{day_id}-title">'
             f'<div class="day-brief"><header class="day-heading"><p class="day-meta">第 {number} 天 <span>{quoted(meta)}</span></p>'
-            f'<h3 id="{day_id}-title">{quoted(day["title"])}</h3></header>{day_story}'
-            f'{guidance}{self.day_illustration(number)}{stay}{forecast}</div>'
+            f'<h3 id="{day_id}-title">{quoted(day["title"])}</h3></header>'
+            f'{guidance}{forecast}</div>'
             f'<div class="day-route"><div class="day-controls">{expand}{place_list}</div>'
-            f'{self.clock_strip(number, day)}{jumps}<div class="day-schedule" id="{day_id}--schedule">{"".join(stages)}</div>'
-            f'{alternatives}{self.day_options(number)}</div></article>'
+            f'{jumps}<div class="day-schedule" id="{day_id}--schedule">{"".join(stages)}</div>'
+            f'{alternatives}{self.clock_strip(number, day)}{self.day_options(number)}</div>'
+            f'<div class="day-companion">{day_story}{self.day_illustration(number)}{stay}</div></article>'
         )
 
     def day_illustration(self, number):
@@ -549,11 +550,11 @@ class FieldGuide:
 
     @staticmethod
     def meal_guides(guides, dishes):
-        return '<div class="meal-guides">' + join(
+        return '<details class="meal-plan" open><summary class="phone-only">五六人配餐建议</summary><div class="meal-guides">' + join(
             f'<section><p class="meal-area">{quoted(area)}</p><h4>{quoted(title)}</h4>{paragraph(detail)}'
             f'<div class="meal-links">{join(link("#dish-" + key, dishes[key]) for key in dish_keys)}</div></section>'
             for title, area, detail, dish_keys in guides
-        ) + '</div>'
+        ) + '</div></details>'
 
     def food_tip(self):
         topic = next(tip for tip in self.spec["tips"] if tip["category"] == "美食")
@@ -567,13 +568,19 @@ class FieldGuide:
             landings.append(f'<a href="#{anchor}">{name}<small>{count} 处</small></a>')
             image_link = f'<a class="city-view" href="{place_url(lead)}" aria-label="看{quoted(self.places[lead]["name"])}详情">'
             groups = join(self.sight_group(group) for group in city["groups"])
+            areas = join(
+                link("#" + self.sight_group_id(group), group["title"], "city-area-link")
+                for group in city["groups"]
+            )
             sections.append(
                 f'<article class="city-gallery" id="{anchor}" data-scenery="{DAY_ART[start - 1][0]}" aria-labelledby="{anchor}-title">'
                 f'<header class="city-gallery-intro">{image_link}{self.sight_image(lead, -1, lead=True)}</a>'
                 f'<div><p class="day-meta">第 {start}–{end} 天 · {count} 处可游览</p>'
                 f'<h3 id="{anchor}-title">{name}</h3><p class="city-gallery-heading">{quoted(city["heading"])}</p>'
                 f'{paragraph(city["summary"])}<div class="city-gallery-links">{self.day_link(start, "看这一段的行程")}'
-                f'{link(place_url(hotel), f"住{area} {nights} 晚")}</div></div></header>{groups}</article>'
+                f'{link(place_url(hotel), f"住{area} {nights} 晚")}</div>'
+                f'<nav class="city-areas phone-only" aria-label="{name}可游览片区">{areas}</nav></div>'
+                f'</header>{groups}</article>'
             )
         return f'<nav class="section-landings" data-section-index aria-label="跳至城市地点">{join(landings)}</nav>{join(sections)}'
 
@@ -592,6 +599,10 @@ class FieldGuide:
             path = self.thumbnail(path)
         return f'<img src="{self.asset_url(path)}" alt="{quoted(photo["caption"])}" loading="lazy" decoding="async">'
 
+    @staticmethod
+    def sight_group_id(group):
+        return f'sights-day-{group["day"]}' if group.get("day") else "sights-extra-day"
+
     def sight_group(self, group):
         items = []
         for place_id, role, time, detail in group["sights"]:
@@ -609,7 +620,7 @@ class FieldGuide:
         classes = "sight-group extra-sights" if group.get("extra_day") else "sight-group"
         backdrop = DAY_ART[day - 1][0] if day else "weihai"
         return (
-            f'<section class="{classes}" data-scenery="{backdrop}"><header><div>'
+            f'<section class="{classes}" id="{self.sight_group_id(group)}" data-scenery="{backdrop}"><header><div>'
             f'<h4>{quoted(group["title"])}</h4>{paragraph(group["caption"])}</div>{route}</header>'
             f'<ul class="sight-grid">{join(items)}</ul></section>'
         )
@@ -787,12 +798,12 @@ class FieldGuide:
             '<h3 class="subhead" id="return-times-title">航段与时限</h3>'
             f'<div class="return-ticket"><ol aria-label="返程换乘顺序">{route_steps}</ol>'
             f'<p class="return-limit"><span>{quoted(connection["arrive_label"])}</span><strong>{limit}</strong></p>'
-            f'<dl class="return-times">{times}</dl><p class="ticket-note">这组钟点按 {clock_face(item_start(flight))} 起飞示例倒推，订票后用实际航班重算。</p></div>{self.planner()}</section>'
-            '<section class="endpoints" aria-labelledby="return-addresses-title">'
+            f'<dl class="return-times">{times}</dl><p class="ticket-note">这组钟点按 {clock_face(item_start(flight))} 起飞示例倒推，订票后用实际航班重算。</p></div></section>'
+            '<section class="endpoints" id="return-addresses" aria-labelledby="return-addresses-title">'
             '<h3 class="subhead" id="return-addresses-title">接驳地址</h3>'
             f'{"".join(addresses)}'
             f'<div class="return-extra">{link("#" + self.event_id(route["return_item_id"]), "看酒店送机步骤")}'
-            f'{link("#" + self.event_id("d8-rail"), "看天府空铁换乘")}</div></section></div>'
+            f'{link("#" + self.event_id("d8-rail"), "看天府空铁换乘")}</div></section>{self.planner()}</div>'
             f'<details class="sheet return-options" id="return-options"><summary>主路接不上时怎么改</summary>'
             f'<ul class="return-choice-list">{alternatives}</ul></details>'
         )
