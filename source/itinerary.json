@@ -4,12 +4,12 @@
     "id": "jiaodong-coast-eight-days",
     "title": "沿着胶东海岸",
     "subtitle": "青岛 · 威海 · 烟台",
-    "summary": "自贡出发，穿过青岛老城，乘船去刘公岛，再到烟台看古阁与海湾。",
+    "summary": "从自贡出发，在青岛走老城、在威海登刘公岛，最后从烟台绕到蓬莱古阁。",
     "travelers": 6,
     "language": "zh-CN",
     "theme": "journey",
-    "updated_at": "2026-11-24T14:04:54+08:00",
-    "notice": "出发日期待定。全站按第 1–8 天编排，钟点和费用为规划值，航班、酒店、船班、场馆开放和票价按实际日期确认。关键出行资料复核于 2026 年 11 月 23 日。",
+    "updated_at": "2026-12-01T20:08:17+08:00",
+    "notice": "出发日期待定。行程钟点和预算用于排程，机票、车船、场馆和住宿按实际出行日期确认。",
     "cover": {
       "file": "photos/qingdao-cover.webp",
       "alt": "从海上视角俯瞰青岛栈桥和回澜阁",
@@ -251,7 +251,7 @@
       "title": "刘公岛景区 · 航班及临时公告",
       "kind": "provider",
       "url": "https://www.liugongdao.com.cn/index.php?a=lists&catid=9",
-      "checked_at": "2026-11-22T22:30:00+08:00",
+      "checked_at": "2026-12-01T20:08:17+08:00",
       "note": "风浪、气象及临时停航随当天公告。"
     },
     {
@@ -466,8 +466,8 @@
       "id": "qd-beer-renovation",
       "title": "青岛啤酒博物馆 · 分阶段闭馆改造公告",
       "kind": "official",
-      "url": "https://www.tsingtaomuseum.com/articleTitleCus/2122502967174803458?viewName=newDetail",
-      "checked_at": "2026-11-23T23:59:00+08:00",
+      "url": "https://tsingtaomuseum.com/articleTitleCus/2122502967174803458?viewName=newDetail",
+      "checked_at": "2026-12-01T20:08:17+08:00",
       "note": "2026 年 12 月 1 日起闭馆改造，预计 2027 年 2 月 21 日部分开放、6 月下旬整体开放，更新以馆方公告为准。闭馆期台柳路纯生之旅可线上预约。"
     },
     {
@@ -619,6 +619,36 @@
       "kind": "official",
       "url": "https://www.weihai.gov.cn/art/2026/4/20/art_58956_6296646.html",
       "checked_at": "2026-11-24T17:04:11+08:00"
+    },
+    {
+      "id": "wh-winter-ferry",
+      "kind": "official",
+      "title": "刘公岛景区 · 2026 年 12 月 1 日起定点发船表",
+      "url": "https://www.liugongdao.com.cn/index.php?a=show&c=index&catid=9&id=6163&m=content",
+      "checked_at": "2026-12-01T20:08:17+08:00",
+      "note": "公告图片列进岛首班 08:40、末班 14:30，出岛末班 16:30。按出行当天新公告、海况、票面和现场检票为准。"
+    },
+    {
+      "id": "wh-fort-pause",
+      "kind": "official",
+      "title": "刘公岛景区 · 旗顶山炮台暂停开放公告",
+      "url": "https://www.liugongdao.com.cn/index.php?a=show&c=index&catid=9&id=6432&m=content",
+      "checked_at": "2026-12-01T20:08:17+08:00",
+      "note": "自 2026 年 12 月 1 日起忠魂碑至旗顶山炮台路段暂时封闭，恢复时间另行通知。"
+    },
+    {
+      "id": "sight-laoshe",
+      "kind": "official",
+      "title": "青岛政务网 · 黄县路老舍故居与馆内展陈",
+      "url": "https://www.qingdao.gov.cn/ywdt/qsdt/202605/t20260519_10597386.shtml",
+      "checked_at": "2026-12-01T20:08:17+08:00"
+    },
+    {
+      "id": "sight-post-museum",
+      "kind": "official",
+      "title": "青岛市文旅局 · 青岛邮电博物馆地址和开放信息",
+      "url": "https://www.qingdao.gov.cn/zwgk/xxgk/whly/gkml/gzxx/202605/t20260513_10592338.shtml",
+      "checked_at": "2026-12-01T20:08:17+08:00"
     }
   ],
   "places": [
@@ -824,6 +854,10 @@
           "label": "高德搜地点",
           "url": "https://uri.amap.com/search?keyword=%E9%9D%92%E5%B2%9B%E5%A4%A9%E4%B8%BB%E6%95%99%E5%A0%82%E6%B5%99%E6%B1%9F%E8%B7%AF&city=%E9%9D%92%E5%B2%9B&src=jiaodong-roadbook&callnative=0"
         }
+      ],
+      "aliases": [
+        "浙江路天主教堂",
+        "天主教堂"
       ]
     },
     {
@@ -1211,6 +1245,10 @@
           "label": "高德地图",
           "url": "https://ditu.amap.com/place/B0FFG8QN7U"
         }
+      ],
+      "aliases": [
+        "刘公岛大陆码头",
+        "刘公岛客运中心"
       ]
     },
     {
@@ -1599,6 +1637,11 @@
           "label": "高德搜地点",
           "url": "https://uri.amap.com/search?keyword=%E7%83%9F%E5%8F%B0%E8%93%AC%E8%8E%B1%E5%9B%BD%E9%99%85%E6%9C%BA%E5%9C%BAT2%E8%88%AA%E7%AB%99%E6%A5%BC&city=%E7%83%9F%E5%8F%B0&src=jiaodong-roadbook&callnative=0"
         }
+      ],
+      "aliases": [
+        "烟台机场",
+        "烟台蓬莱机场",
+        "YNT"
       ]
     },
     {
@@ -1940,6 +1983,48 @@
           "label": "高德搜地点",
           "url": "https://uri.amap.com/search?keyword=%E5%85%AB%E4%BB%99%E8%BF%87%E6%B5%B7%E6%99%AF%E5%8C%BA&city=%E7%83%9F%E5%8F%B0&src=jiaodong-roadbook&callnative=0"
         }
+      ]
+    },
+    {
+      "id": "laoshe",
+      "name": "骆驼祥子博物馆",
+      "category": "sight",
+      "area": "青岛 · 大学路片区",
+      "address": "青岛市市南区黄县路 12 号，入口在黄县路临街一侧",
+      "note": "有老舍故居等别称。到访前核当日展厅开放，台阶和室内动线按现场指示。",
+      "source_ids": [
+        "sight-laoshe"
+      ],
+      "links": [
+        {
+          "label": "高德搜地点",
+          "url": "https://uri.amap.com/search?keyword=%E9%AA%86%E9%A9%BC%E7%A5%A5%E5%AD%90%E5%8D%9A%E7%89%A9%E9%A6%86&city=%E9%9D%92%E5%B2%9B&src=jiaodong-roadbook&callnative=0"
+        }
+      ],
+      "aliases": [
+        "老舍故居",
+        "老舍"
+      ]
+    },
+    {
+      "id": "post-museum",
+      "name": "青岛邮电博物馆",
+      "category": "sight",
+      "area": "青岛 · 中山路老城",
+      "address": "青岛市市南区安徽路 5 号，安徽路与广西路交界",
+      "note": "冬季有午间休整安排，先查当日开放、展区和票务。室内插图参考 2018 年馆内实拍，陈列以到馆为准。",
+      "source_ids": [
+        "sight-post-museum"
+      ],
+      "links": [
+        {
+          "label": "高德搜地点",
+          "url": "https://uri.amap.com/search?keyword=%E9%9D%92%E5%B2%9B%E9%82%AE%E7%94%B5%E5%8D%9A%E7%89%A9%E9%A6%86&city=%E9%9D%92%E5%B2%9B&src=jiaodong-roadbook&callnative=0"
+        }
+      ],
+      "aliases": [
+        "邮电博物馆",
+        "安徽路旧邮局"
       ]
     }
   ],
@@ -2339,8 +2424,8 @@
           "title": "栈桥、红瓦与琴屿路",
           "area": "青岛 · 老城",
           "pace": "步行约 5–7 公里",
-          "focus": "上午走老城区，午后经大学路上小鱼山，再下到琴屿路。小鱼山有坡和台阶，同伴可在山脚约定会合。",
-          "story": "看完栈桥的海，转进中山路和里院。午后沿大学路上小鱼山，从山上看红瓦与汇泉湾，再下到琴屿路沿岸慢走。",
+          "focus": "上午留出栈桥、中山路和午饭。午后有雨或同行者想少走坡路，在大学路选一座室内馆，再回中山路会合。",
+          "story": "青岛湾的栈桥连着中山路老城，过了午饭再沿大学路走向小鱼山和琴屿路。",
           "stay_id": "qd-hotel",
           "photo": {
             "file": "photos/qingdao-old-town.webp",
@@ -2484,10 +2569,11 @@
               "kind": "visit",
               "start": "13:25",
               "end": "14:20",
-              "detail": "从老城步行约 20–30 分钟或分两车到大学路。看红墙，再顺路在大学路附近坐下喝水。美术馆有合适展览时可把这一段改成室内。",
+              "detail": "从老城步行约 20–30 分钟或分两车到大学路。先走红墙街口，想看展就在青岛市美术馆和黄县路的骆驼祥子博物馆里择一，按开放情况留时间。",
               "place_id": "art",
               "source_ids": [
-                "qd-art"
+                "qd-art",
+                "sight-laoshe"
               ],
               "steps": [
                 {
@@ -2498,13 +2584,18 @@
                   ]
                 },
                 {
-                  "label": "留个歇脚时段",
-                  "detail": "先走大学路与鱼山路这一段，再挑周围能坐下的地方喝水歇脚。馆内展览想看就先查开放入口，把集合点设在馆外。"
+                  "label": "大学路歇脚或看展",
+                  "detail": "经过大学路与鱼山路后先补水。进馆选美术馆或骆驼祥子博物馆之一，把入口和会合点分开报清。当天要上小鱼山，就给途中坡路和会合留时间。",
+                  "places": [
+                    "art",
+                    "laoshe"
+                  ]
                 },
                 {
                   "label": "13:30 看雨势",
-                  "detail": "大雨时按当天室内备选，优先美术馆，再考虑总督楼旧址。天气允许就按原计划 14:30 到小鱼山公园入口附近。",
+                  "detail": "雨势加重时，把小鱼山和琴屿路换成美术馆或文学馆。天色稳定、步道可走就继续按 14:30 到小鱼山。",
                   "places": [
+                    "laoshe",
                     "governor",
                     "xdx"
                   ]
@@ -2610,7 +2701,7 @@
           "alternatives": [
             {
               "title": "大学路室内走法",
-              "trigger": "13:00 确认午后降雨，栈桥临时封闭或小鱼山不宜登高。",
+              "trigger": "午饭时判断下午雨大、登高或滨海步道不宜走。上午栈桥关闭时，也可先到老城找室内馆。",
               "replace": [
                 "d2-art",
                 "d2-panorama",
@@ -2619,23 +2710,27 @@
               "decision_item_id": "d2-art",
               "place_id": "art",
               "resume_item_id": "d2-dinner",
-              "detail": "完成老城午饭后 13:30 查当日展览，开放就看青岛市美术馆。若不开馆，查询龙山路德国总督楼旧址博物馆，核门票与时间；两个都休馆就原片区找咖啡馆和里院室内，17:30 回中山路。",
+              "detail": "午饭后优先查大学路美术馆和黄县路骆驼祥子博物馆，开门就择一。午饭前若雨已下大，可先参观安徽路的邮电博物馆，核对冬季午休。附近馆都闭馆时就近看开放里院或坐下休息，17:30 左右回中山路集合。",
               "cost_note": "免费展、茶饮或旧址门票各按所选方案实付。",
               "source_ids": [
-                "qd-art"
+                "qd-art",
+                "sight-laoshe",
+                "sight-post-museum"
               ],
               "steps": [
                 {
-                  "label": "13:30 查展馆",
-                  "detail": "先看大学路美术馆的当天展览、入口与开放时间。开馆就分车走同一入口，居内慢看并在出口会合。",
+                  "label": "午饭后先挑一座馆",
+                  "detail": "查美术馆当日展览与骆驼祥子博物馆开放，按当日路线择一。走大学路的队友直接到实际馆门口会合。",
                   "places": [
-                    "art"
+                    "art",
+                    "laoshe"
                   ]
                 },
                 {
-                  "label": "第二选择和收队",
-                  "detail": "若美术馆闭馆，查龙山路总督楼旧址的当日票。两处都闭馆就回老城选咖啡馆或开放里院歇脚，17:30 左右回中山路晚餐。",
+                  "label": "馆休时留在老城",
+                  "detail": "回中山路前若还有时间，再查邮电博物馆或德国总督楼旧址。碰上休整就选开放里院或咖啡馆歇脚，17:30 左右回中山路晚餐。",
                   "places": [
+                    "post-museum",
                     "governor",
                     "zhongshan"
                   ]
@@ -2649,7 +2744,7 @@
           "title": "青啤、八大关与浮山湾",
           "area": "青岛 · 八大关",
           "pace": "馆内参观与城市海岸",
-          "focus": "青啤登州路馆自 2026 年 12 月 1 日起改造，先按第 3 天的实际日期查开放，再订票。闭馆时改台柳路纯生之旅或老城室内馆，下午按天气走八大关和浮山湾。",
+          "focus": "先看登州路馆在出行当天开哪些展区。闭馆就预约台柳路纯生之旅，预约不上便留在老城选一座室内馆。午后按天气走八大关与浮山湾。",
           "stay_id": "qd-hotel",
           "photo": {
             "file": "photos/qingdao-coast.webp",
@@ -2682,7 +2777,7 @@
           "items": [
             {
               "id": "d3-beer",
-              "title": "青啤参观，先核登州路开放",
+              "title": "青啤参观，按开放情况选馆",
               "kind": "visit",
               "start": "09:15",
               "end": "11:25",
@@ -2697,7 +2792,7 @@
               "steps": [
                 {
                   "label": "先核开放和场次",
-                  "detail": "登州路馆自 2026 年 12 月 1 日起闭馆改造。预计 2027 年 2 月 21 日部分区域开放、6 月下旬整体开放。实际日期能买到需要的展馆场次时，前晚存好票，示例 09:15 时段约 09:00 在入口碰头。",
+                  "detail": "登州路馆自 2026 年 12 月 1 日闭馆改造。馆方预计 2027 年 2 月 21 日部分开放、6 月下旬整体开放。开放日期和范围看后续公告，确认票面后再到入口会合。",
                   "places": [
                     "beer"
                   ]
@@ -3286,7 +3381,7 @@
           "title": "刘公岛与威海海鲜",
           "area": "威海 · 刘公岛",
           "pace": "乘船，岛上约半天",
-          "focus": "08:30 到大陆的刘公岛客运中心。登岛前查回船时间及临时停航，计划 14:30 回岛上码头，至少比实际回程末班早 60 分钟。",
+          "focus": "先核当天能一起检票的进岛班和实际出岛末班。示例 08:30 到大陆码头，14:30 在岛上码头会合。回程至少比实际末班多留 60 分钟，停航就留在威海市区。",
           "stay_id": "wh-hotel",
           "photo": {
             "file": "photos/weihai-harbor.webp",
@@ -3319,19 +3414,20 @@
           "items": [
             {
               "id": "d5-check",
-              "title": "早餐后核查航班和风浪",
+              "title": "早餐后查船班和风浪",
               "kind": "other",
               "at": "07:45",
-              "detail": "前一晚可先看一遍航班信息，早餐后再核当日班次。船方临时调整时按现场引导。",
+              "detail": "12 月 1 日公告为定点发船。表列进岛首班 08:40、末班 14:30、出岛末班 16:30。用这张表预估，出发当天仍核当日公告、票面和检票时间。",
               "place_id": "liugong-port",
               "source_ids": [
                 "wh-boat",
-                "wh-book"
+                "wh-book",
+                "wh-winter-ferry"
               ],
               "steps": [
                 {
                   "label": "查往返船班",
-                  "detail": "早餐后看「刘公岛景区」公众号的航班信息，记录本组能用的检票时段、当日出岛末班和风浪通知。拿不准就打 0631-5287807 问船方。",
+                  "detail": "打开官网公告或「刘公岛景区」公众号，分别记下进岛的预约检票、回程计划班和出岛末班。海况或班次拿不准时请船方确认，电话 0631-5287807。",
                   "places": [
                     "liugong-port"
                   ]
@@ -3357,13 +3453,14 @@
               "title": "到刘公岛客运中心，按所约时段登船",
               "kind": "transport",
               "start": "08:30",
-              "end": "09:20",
-              "detail": "常规成人票参考 ¥122，包含往返船和景区。按 5 人 ¥610、6 人 ¥732 备款。可提前 1–2 天看票，岛内观光车等自选项目按需另付。",
+              "end": "09:40",
+              "detail": "示例 08:30 到大陆码头，优先对 09:10 的定点班。按 12 月 1 日公布的船表排草案，检票及上岛用当天票面重算。常规成人票参考 ¥122，5 人约 ¥610、6 人约 ¥732。可提前 1–2 天看票。",
               "from_id": "liugong-port",
               "to_id": "liugong-pier",
               "source_ids": [
                 "wh-ticket",
-                "wh-book"
+                "wh-book",
+                "wh-winter-ferry"
               ],
               "steps": [
                 {
@@ -3390,12 +3487,13 @@
               "id": "d5-museum",
               "title": "看甲午战争陈列馆和海军公所",
               "kind": "visit",
-              "start": "09:30",
+              "start": "09:45",
               "end": "12:00",
-              "detail": "从岛上码头先去甲午战争陈列馆，再依开放和步行条件去北洋海军提督署。可关注威海湾为何被选作军港和展馆如何还原其地理位置。公所及展馆各自查开放。",
+              "detail": "从岛上码头先去甲午战争陈列馆，再依开放和步行条件去北洋海军提督署。可关注威海湾为何被选作军港和展馆如何还原其地理位置。公所及展馆各自查开放。 旗顶山炮台自 2026 年 12 月 1 日起暂停开放，建议把时间留给主展馆和提督署，按后续公告复核。",
               "place_id": "liugong",
               "source_ids": [
-                "wh-island"
+                "wh-island",
+                "wh-fort-pause"
               ],
               "steps": [
                 {
@@ -3461,7 +3559,8 @@
               "to_id": "liugong-port",
               "status": "estimated",
               "source_ids": [
-                "wh-boat"
+                "wh-boat",
+                "wh-winter-ferry"
               ],
               "steps": [
                 {

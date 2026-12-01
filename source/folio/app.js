@@ -8,6 +8,8 @@
   const phoneLayout = matchMedia("(max-width: 700px)");
   const dayPages = Array.from(document.querySelectorAll("[data-day-page]"));
   const dayRail = document.querySelector(".day-nav");
+  const dayNavigation = dayRail.parentElement;
+  const dayCurrent = document.getElementById("day-current");
   const dayTabs = Array.from(document.querySelectorAll("[data-day-select]"));
   const routeAtlas = document.getElementById("route-atlas");
   const atlasDetails = routeAtlas.closest("details");
@@ -36,6 +38,9 @@
   ));
   const placeFrame = placeViewerPicture.querySelector(".place-media-frame");
   const placeImage = placeFrame.querySelector("img");
+  const photoStatus = placeFrame.querySelector(".place-photo-status");
+  const photoRetry = placeFrame.querySelector(".place-photo-retry");
+  const photoFull = placeFrame.querySelector(".place-photo-full");
   const photoPosition = document.getElementById("place-photo-position");
   const photoCaption = document.getElementById("place-photo-caption");
   const photoCredit = document.getElementById("place-photo-credit");
@@ -54,6 +59,12 @@
   const placeFilters = Array.from(document.querySelectorAll("[data-place-filter]"));
   const views = new Map(Array.from(document.querySelectorAll("[data-guide-view]"), view => [view.dataset.guideView, view]));
   const sceneryStops = new Map([...views].map(([id, view]) => [id, [...view.querySelectorAll("[data-scenery]")]]));
+  const sectionIndexes = new Map([...document.querySelectorAll("[data-section-index]")].map(index => [
+    index.closest("[data-guide-view]").dataset.guideView,
+    [...index.querySelectorAll("a[href^='#']")].map(link => ({
+      link, target:document.getElementById(link.hash.slice(1))
+    }))
+  ]));
   const coastScenery = sceneryStage(document.getElementById("coast-scenery"));
   const placeScenery = sceneryStage(document.getElementById("place-scenery"));
   const navLinks = Array.from(document.querySelectorAll("[data-guide-tab]"));
@@ -75,6 +86,7 @@
   let toastTimer;
   let gallery = [];
   let photoIndex = 0;
+  let photoRevision = 0;
   let photoGesture;
   const copyTimers = new WeakMap();
 
@@ -90,12 +102,13 @@
     try { localStorage.setItem(key, value); } catch {}
   }
 
-  function announce(message) {
-    const status = document.getElementById("announcement");
-    const toast = document.getElementById("toast");
-    clearTimeout(toastTimer);
+  function announce(message, dialog) {
+    const status = dialog || document.getElementById("announcement");
     status.textContent = "";
     requestAnimationFrame(() => { status.textContent = message; });
+    if (dialog) return;
+    const toast = document.getElementById("toast");
+    clearTimeout(toastTimer);
     toast.textContent = message;
     toast.hidden = false;
     toastTimer = setTimeout(() => { toast.hidden = true; }, 2000);
@@ -125,7 +138,7 @@
     return {main, alternate};
   });
   const searchTerms = new Map(data.places.map((place) => [
-    place.id, keyFor([place.name, place.area, place.address].filter(Boolean).join(" "))
+    place.id, keyFor([place.name, place.area, place.address, ...(place.aliases || [])].filter(Boolean).join(" "))
   ]));
   const placeRegions = [...new Set(Array.from(placeEntries.values(), entry => entry.dataset.region))];
 
@@ -237,12 +250,22 @@
     };
   }
 
-  function showPlacePhoto(index) {
+  async function showPlacePhoto(index) {
+    if (!gallery.length) return;
+    const revision = ++photoRevision;
     photoIndex = Math.min(gallery.length - 1, Math.max(0, index));
     const photo = gallery[photoIndex];
     const source = photoSource(photo);
-    placeImage.src = source;
-    placeScenery(placeViewer.dataset.place + "-" + photoIndex, () => source);
+    const scene = placeViewer.dataset.place + "-" + photoIndex;
+    placeFrame.dataset.state = "loading";
+    photoRetry.hidden = true;
+    photoStatus.textContent = "正在载入这张图";
+    photoStatus.hidden = false;
+    photoFull.hidden = true;
+    if (placeImage.getAttribute("src") !== source || !placeImage.naturalWidth) {
+      placeImage.removeAttribute("src");
+      placeImage.src = source;
+    }
     placeImage.alt = photo.caption;
     photoPosition.textContent = `第 ${photoIndex + 1} 张，共 ${gallery.length} 张`;
     photoCaption.textContent = photo.caption + " · 据实拍绘制";
@@ -253,10 +276,29 @@
     for (const [index, button] of Array.from(filmstrip.children).entries()) {
       button.setAttribute("aria-pressed", String(index === photoIndex));
     }
+    const choice = filmstrip.children[photoIndex].getBoundingClientRect();
+    const rail = filmstrip.getBoundingClientRect();
+    if (choice.left < rail.left) filmstrip.scrollLeft += choice.left - rail.left;
+    if (choice.right > rail.right) filmstrip.scrollLeft += choice.right - rail.right;
     const entry = history.state?.guide;
     if (entry?.overlay && entry.photo !== photoIndex) {
       history.replaceState({...history.state, guide:{...entry, photo:photoIndex}}, "");
     }
+    try {
+      await placeImage.decode();
+    } catch {
+      if (revision !== photoRevision) return;
+      placeFrame.dataset.state = "failed";
+      photoStatus.textContent = "图片暂时无法加载";
+      photoRetry.hidden = false;
+      placeScenery(null);
+      return;
+    }
+    if (revision !== photoRevision || !placeViewer.open) return;
+    placeFrame.dataset.state = "ready";
+    photoStatus.hidden = true;
+    photoFull.hidden = false;
+    placeScenery(scene, () => source);
   }
 
   function showPlace(card, imageIndex) {
@@ -274,20 +316,39 @@
       button.type = "button";
       button.className = "place-photo-choice";
       button.setAttribute("aria-label", photo.caption);
-      const image = document.createElement("img");
-      image.src = photoSource(photo);
-      image.alt = "";
-      image.width = 52;
-      image.height = 34;
-      button.append(image);
+      const preview = document.createElement("span");
+      preview.className = "place-photo-preview";
+      preview.setAttribute("aria-hidden", "true");
+      if (Number.isInteger(photo.tile)) {
+        const {columns, rows} = media.filmstrip;
+        const x = photo.tile % columns;
+        const y = Math.floor(photo.tile / columns);
+        preview.dataset.tile = "";
+        preview.style.backgroundPosition = (x / (columns - 1) * 100) + "% " + (y / (rows - 1) * 100) + "%";
+      } else {
+        preview.textContent = index + 1;
+      }
+      button.append(preview);
       button.addEventListener("click", () => showPlacePhoto(index));
       return button;
     }));
+    filmstrip.style.setProperty("--place-preview-strip", `url("${media.filmstrip.src}")`);
+    filmstrip.style.setProperty("--place-preview-tiles", `${media.filmstrip.columns * 100}% ${media.filmstrip.rows * 100}%`);
+    placeBack.disabled = false;
+    if (!placeViewer.open) {
+      placeViewer.showModal();
+      placeBack.focus({preventScroll:true});
+      if (document.readyState === "loading") {
+        window.addEventListener("load", () => requestAnimationFrame(() => {
+          if (placeViewer.open && document.activeElement === document.body) {
+            placeBack.focus({preventScroll:true});
+          }
+        }), {once:true});
+      }
+    }
+    placeViewer.scrollTop = 0;
     if (gallery.length) showPlacePhoto(imageIndex);
     else placeImage.removeAttribute("src");
-    placeBack.disabled = false;
-    if (!placeViewer.open) placeViewer.showModal();
-    placeViewer.scrollTop = 0;
   }
 
   function revealDay() {
@@ -300,7 +361,7 @@
 
   function measureBars() {
     root.style.setProperty("--mast-height", mast.offsetHeight + "px");
-    root.style.setProperty("--day-rail-height", dayRail.offsetHeight + "px");
+    root.style.setProperty("--day-rail-height", dayNavigation.offsetHeight + "px");
     revealDay();
   }
 
@@ -338,7 +399,7 @@
   function trackReading() {
     readingFrame = 0;
     const mastBottom = mast.getBoundingClientRect().bottom;
-    root.classList.toggle("phone-cover", phoneLayout.matches && cover.getBoundingClientRect().bottom > mastBottom + 16);
+    root.classList.toggle("phone-cover", phoneLayout.matches && cover.getBoundingClientRect().bottom > innerHeight * .67);
     if (placeViewer.open) return;
     const line = mastBottom + 28;
     let section = "home";
@@ -356,7 +417,15 @@
       coastScenery(null);
       return;
     }
-    const dayLine = section === "routes" ? line + dayRail.offsetHeight : line;
+    const index = sectionIndexes.get(section);
+    if (index) {
+      const selected = index.findLast(entry => entry.target.getBoundingClientRect().top <= line);
+      for (const entry of index) {
+        if (entry === selected) entry.link.setAttribute("aria-current", "location");
+        else entry.link.removeAttribute("aria-current");
+      }
+    }
+    const dayLine = section === "routes" ? line + dayNavigation.offsetHeight : line;
     const scene = sceneryStops.get(section).findLast(stop => stop.getBoundingClientRect().top <= dayLine);
     const atlas = section === "routes" && atlasDetails.open ? routeAtlas.getBoundingClientRect() : null;
     const mapArt = atlas && atlas.bottom > dayLine && atlas.top < innerHeight * .7
@@ -366,9 +435,12 @@
     coastScenery(art, () => artImages.get(art)?.src);
     if (section !== "routes") return;
     const current = dayPages.findLast(page => page.getBoundingClientRect().top <= dayLine);
-    const day = Number(current?.dataset.dayPage || 1);
+    const extra = scene?.id === "extra-day";
+    const day = extra ? 0 : Number(current?.dataset.dayPage || 1);
     if (activeDay === day) return;
     activeDay = day;
+    dayCurrent.firstElementChild.textContent = extra ? "九天版" : `第 ${day} 天`;
+    dayCurrent.lastElementChild.textContent = extra ? "威海多留一天" : dayPages[day - 1].dataset.dayLabel;
     for (const tab of dayTabs) {
       if (Number(tab.dataset.daySelect) === day) tab.setAttribute("aria-current", "date");
       else tab.removeAttribute("aria-current");
@@ -525,7 +597,7 @@
   if (typeof ResizeObserver !== "undefined") {
     const bars = new ResizeObserver(measureBars);
     bars.observe(mast);
-    bars.observe(dayRail);
+    bars.observe(dayNavigation);
   }
   setMapDay(1);
   atlasDetails.addEventListener("toggle", scheduleReading);
@@ -569,6 +641,15 @@
     }
   }
   placeBack.addEventListener("click", dismissPlace);
+  photoRetry.addEventListener("click", () => showPlacePhoto(photoIndex));
+  photoFull.addEventListener("click", () => {
+    const photo = gallery[photoIndex];
+    document.dispatchEvent(new CustomEvent("roadbook:show-photo", {detail:{
+      control:photoFull, title:placeViewerTitle.textContent, alt:photo.caption,
+      src:photoSource(photo), href:photo.reference, credit:photo.credit || "实拍参考",
+    }}));
+  });
+  placeViewer.addEventListener("close", () => { ++photoRevision; photoGesture = null; });
   viewerAddress.addEventListener("click", () => {
     const address = placeViewerInfo.querySelector(".place-address");
     const heading = address.querySelector("h3");
@@ -657,7 +738,7 @@
       selection.remove();
       button.focus({preventScroll:true});
       if (!copied) {
-        announce("请选择地址文字后复制");
+        announce("请选择地址文字后复制", button.closest("dialog")?.querySelector("[data-copy-status]"));
         return;
       }
     }
@@ -668,7 +749,7 @@
       delete button.dataset.copied;
       label.textContent = "复制地址";
     }, 2200));
-    announce("已复制地址");
+    announce("已复制地址", button.closest("dialog")?.querySelector("[data-copy-status]"));
   });
 
   const items = Array.from(document.querySelectorAll("[data-check]"));
@@ -769,6 +850,7 @@
     const offset = Math.floor(minutes / 1440);
     const normalized = (minutes % 1440 + 1440) % 1440;
     const time = [Math.floor(normalized / 60), normalized % 60].map(number => String(number).padStart(2,"0")).join(":");
+    if (offset === -1) return `前一日 ${time}`;
     return offset < 0 ? `提前 ${Math.abs(offset)} 天 ${time}` : time;
   }
 

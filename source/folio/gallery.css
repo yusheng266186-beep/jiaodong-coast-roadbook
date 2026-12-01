@@ -101,12 +101,28 @@
 }
 .food-city > header .subhead { margin: 0; }
 .food-city > header > span { color: #6c503b; font-size: .88rem; }
+.meal-guides {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: .55rem clamp(.72rem,3vw,2.25rem);
+  margin: 0 0 clamp(1.25rem,3vw,2.4rem);
+}
+.meal-guides > section {
+  padding: .72rem clamp(.65rem,2.1vw,1.45rem) .2rem;
+  border-block-start: 1px solid #c6a991;
+  background: #fff7ea;
+}
+.meal-area { color: var(--clay-dark); font-size: .75rem; line-height: 1.4; }
+.meal-guides h4 { font: 560 clamp(1.01rem,2vw,1.44rem)/1.44 var(--display); margin-block: .28rem .36rem; }
+.meal-guides h4 + p { color: #4a5144; font-size: .91rem; line-height: 1.73; }
+.meal-links { display: flex; flex-wrap: wrap; gap: 0 .85rem; }
+.meal-links .text-action { font-size: .81rem; }
 .food-city-grid {
   display: grid;
   grid-template-columns: repeat(6,minmax(0,1fr));
   gap: clamp(1rem,2vw,1.8rem) clamp(.8rem,1.9vw,1.65rem);
 }
-.food-card { grid-column: span 2; }
+.food-card { grid-column: span 2; align-self: start; padding-bottom: .5rem; border-block-end: 1px solid var(--chapter-rule); }
 .food-card:nth-child(-n+2) { grid-column: span 3; }
 .food-card .art-plate img { aspect-ratio: 1.52; object-position: center; }
 .food-card:nth-child(-n+2) .art-plate img { aspect-ratio: 1.92; }
@@ -138,7 +154,7 @@
   rotate: 45deg;
 }
 .dish-details[open] > summary::after { rotate: 225deg; }
-.dish-details > summary:hover { color: var(--clay-dark); }
+.dish-details > summary:is(:hover,:focus-visible),.dish-details[open] > summary { color: var(--clay-dark); }
 .dish-day { color: #77503e; font-size: .76rem; }
 .dish-name { font: 545 clamp(1.19rem,2.05vw,1.72rem)/1.43 var(--display); }
 .dish-details .food-copy { padding-block-start: .34rem; }
@@ -163,26 +179,23 @@
   .scene-card .art-plate img { aspect-ratio: 1.38; }
   .scene-position { min-width: 2.85em; }
   .scene-turn { gap: .06rem; }
-  .food-city-grid { grid-template-columns: minmax(0,1fr); }
-  .food-card + .food-card {
-    display: grid;
-    grid-template-columns: minmax(0,.36fr) minmax(0,.64fr);
-    align-items: start;
-    gap: .77rem;
-    border-block-start: 1px solid var(--chapter-rule);
-    padding-block-start: 1.12rem;
-  }
-  .food-card:first-child .art-plate img { aspect-ratio: 1.7; }
-  .food-card:first-child .dish-name { font-size: 1.58rem; }
-  .food-card:nth-child(n) { grid-column: auto; }
-  .food-card + .food-card .food-copy { padding-block-start: 0; }
-  .food-card + .food-card .art-plate img { aspect-ratio: 1.23; }
-  .food-card + .food-card figcaption > span { display: none; }
-  .food-card + .food-card .dish-description { font-size: .93rem; line-height: 1.77; }
+  .food-city-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.18rem .76rem; }
+  .food-city-grid > .food-card:nth-child(n) { grid-column: auto; }
+  .food-card .art-plate img,.food-card:nth-child(-n+2) .art-plate img { aspect-ratio: 1.28; }
+  .food-card .art-plate figcaption { gap: .13rem .38rem; min-height: 2.1rem; padding-bottom: 0; font-size: .69rem; }
+  .food-card .dish-name { font-size: 1.08rem; }
+  .food-card .dish-day { font-size: .73rem; line-height: 1.45; }
+  .food-card .dish-description { font-size: .91rem; line-height: 1.76; }
+  .dish-details > summary { align-content: start; padding-top: .48rem; }
+  .meal-guides > section { padding-block-start: .58rem; }
+  .meal-guides h4 + p { font-size: .85rem; }
   .food-card .image-opener span { transform: scale(.83); transform-origin: top right; }
   .food-card .image-opener:active span { transform: scale(.72); }
   .food-actions { column-gap: .52rem; }
-  .food-actions .text-action { font-size: .79rem; white-space: nowrap; }
+  .food-actions .text-action { font-size: .79rem; }
+}
+@media (max-width: 360px) {
+  .meal-guides { grid-template-columns: minmax(0,1fr); }
 }
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-motion="reduced"]) .round-action {

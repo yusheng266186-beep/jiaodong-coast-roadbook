@@ -1214,5 +1214,37 @@
       "reference": "https://www.ourchinastory.com/zh/3463",
       "original": "https://www.ourchinastory.com/images/cover/travel-leisure/2022/02/horizontal/%E7%95%B6%E4%BB%A3%E4%B8%AD%E5%9C%8B-%E6%BD%AE%E9%81%8A%E7%94%9F%E6%B4%BB-%E6%97%85%E9%81%8A%E9%A2%A8%E7%89%A9-%E5%85%AB%E4%BB%99%E9%81%8E%E6%B5%B7COVER_x1.jpg"
     }
+  ],
+  "laoshe": [
+    {
+      "file": "places/laoshe-front.webp",
+      "caption": "黄县路一侧的故居入口与院墙",
+      "reference": "https://www.qingdaonews.com/app/content/2025-01/07/content_23633325.htm",
+      "credit": "曹森 · 青岛日报／观海新闻",
+      "original": "https://www.qingdaonews.com/app/pic/2025-01/07/600918d4-61c5-4749-b504-fc5198b5f095.jpg.2"
+    },
+    {
+      "file": "places/laoshe-yard.webp",
+      "caption": "院内老舍半身像与远处的祥子拉车雕像",
+      "reference": "https://www.qingdaonews.com/app/content/2025-01/07/content_23633325.htm",
+      "credit": "曹森 · 青岛日报／观海新闻",
+      "original": "https://www.qingdaonews.com/app/pic/2025-01/07/82ba9134-53d7-4095-abee-e69a1d5def6b.jpg.2"
+    }
+  ],
+  "post-museum": [
+    {
+      "file": "places/post-gate.webp",
+      "caption": "安徽路临街的砖墙拱门与入口",
+      "reference": "https://www.cnr.cn/sd/ksd/20180610/t20180610_524264813.shtml",
+      "credit": "茶不多、刘海奎 · 央广网",
+      "original": "https://www.cnr.cn/sd/ksd/20180610/W020180610455823042865.jpg"
+    },
+    {
+      "file": "places/post-room.webp",
+      "caption": "二楼旧邮电展厅的木地板、展柜和拱窗（2018 年实拍参考）",
+      "reference": "https://www.cnr.cn/sd/ksd/20180610/t20180610_524264813.shtml",
+      "credit": "茶不多、刘海奎 · 央广网",
+      "original": "https://www.cnr.cn/sd/ksd/20180610/W020180610455823150668.jpg"
+    }
   ]
 }

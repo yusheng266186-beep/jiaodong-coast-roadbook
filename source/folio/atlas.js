@@ -166,25 +166,30 @@
 
   function show(next) {
     index = Math.max(0, Math.min(next, group.length - 1));
-    const frame = group[index];
-    const art = frame.querySelector("img");
-    title.textContent = frame.dataset.artTitle;
+    const photo = group[index];
+    title.textContent = photo.title;
     count.textContent = index + 1 + " / " + group.length;
     buttons[0].disabled = index === 0;
     buttons[1].disabled = index === group.length - 1;
     count.parentElement.hidden = group.length === 1;
-    const credit = frame.querySelector(".image-source");
-    source.href = credit.href;
-    source.textContent = credit.textContent;
-    picture.alt = art.alt;
-    picture.src = art.currentSrc || art.src;
+    source.href = photo.href;
+    source.textContent = photo.credit;
+    picture.alt = photo.alt;
+    picture.src = photo.src;
   }
 
-  function open(frame, control) {
+  function photosOf(frames) {
+    return frames.map(frame => {
+      const art = frame.querySelector("img");
+      const credit = frame.querySelector(".image-source");
+      return {title:frame.dataset.artTitle, src:art.currentSrc || art.src, alt:art.alt, href:credit.href, credit:credit.textContent};
+    });
+  }
+
+  function open(photos, start, control) {
     opener = control;
-    const film = frame.closest("[data-film]");
-    group = film ? Array.from(film.querySelectorAll("figure[data-art]")) : [frame];
-    show(group.indexOf(frame));
+    group = photos;
+    show(start);
     viewer.showModal();
     close.focus();
   }
@@ -192,8 +197,13 @@
   for (const frame of frames) {
     const button = frame.querySelector(".image-opener");
     button.hidden = false;
-    button.addEventListener("click", () => open(frame, button));
+    button.addEventListener("click", () => {
+      const film = frame.closest("[data-film]");
+      const members = film ? Array.from(film.querySelectorAll("figure[data-art]")) : [frame];
+      open(photosOf(members), members.indexOf(frame), button);
+    });
   }
+  document.addEventListener("roadbook:show-photo", ({detail}) => open([detail], 0, detail.control));
   close.addEventListener("click", () => viewer.close());
   viewer.addEventListener("close", () => {
     gesture = null;
@@ -208,7 +218,7 @@
     if (step) show(index + Number(step.dataset.viewerStep));
   });
   viewer.addEventListener("keydown", (event) => {
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    if (group.length < 2 || event.altKey || event.metaKey || event.ctrlKey) return;
     const direction = {ArrowLeft:-1,ArrowRight:1}[event.key];
     if (!direction) return;
     event.preventDefault();
