@@ -287,7 +287,6 @@
   grid-template-columns: minmax(0,1.22fr) minmax(0,.78fr);
   gap: .45rem 1rem;
 }
-.place-controls :is(input,select) { background-color: var(--surface-control); }
 .place-results-head { display: flex; align-items: center; justify-content: space-between; gap: .7rem; padding: .13rem 0 .44rem; }
 .place-results-head #place-count { margin: 0; align-self: auto; }
 .place-reset { border: 0; background: none; min-height: 44px; color: var(--clay-dark); font-size: .86rem; }
@@ -520,20 +519,6 @@
   border-block-start: 1px solid var(--chapter-rule);
   padding-block-start: clamp(1.4rem,3vw,2.35rem);
 }
-.prep-progress {
-  display: block;
-  appearance: none;
-  width: 100%;
-  height: .42rem;
-  border: 0;
-  border-radius: 1rem;
-  margin: 0 0 .63rem;
-  overflow: hidden;
-  background: #dedecb;
-}
-.prep-progress::-webkit-progress-bar { background: #dedecb; border-radius: 1rem; }
-.prep-progress::-webkit-progress-value { background: #3d6b53; border-radius: 1rem; }
-.prep-progress::-moz-progress-bar { background: #3d6b53; border-radius: 1rem; }
 .booking-track { position: relative; margin: .2rem 0 .38rem; list-style: none; padding: 0; }
 .booking-track::before {
   content: "";

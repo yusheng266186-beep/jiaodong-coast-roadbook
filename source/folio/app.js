@@ -31,6 +31,8 @@
   const placeList = document.querySelector(".place-list");
   const placeDay = document.getElementById("place-day");
   const placeQuery = document.getElementById("place-query");
+  const placeQueryClear = document.getElementById("place-query-clear");
+  const syncPlaceDay = setupDayPicker(placeDay);
   const placeCount = document.getElementById("place-count");
   const placeReset = document.getElementById("place-reset");
   const placeEmpty = document.getElementById("place-empty");
@@ -182,6 +184,8 @@
 
   function renderPlaces() {
     const query = keyFor(placeQuery.value.trim());
+    placeQueryClear.hidden = !placeQuery.value;
+    syncPlaceDay();
     const byDate = placeDay.value !== "all";
     const filtered = Boolean(query) || byDate || placeKind !== "all";
     const {main, alternate} = visits.get(lookupDay);
@@ -808,6 +812,11 @@
   }
   placeDay.addEventListener("change", applyPlaceDate);
   placeQuery.addEventListener("input", renderPlaces);
+  placeQueryClear.addEventListener("click", () => {
+    placeQuery.value = "";
+    renderPlaces();
+    placeQuery.focus({preventScroll: true});
+  });
   placeReset.addEventListener("click", () => {
     placeQuery.value = "";
     placeDay.value = "all";
@@ -964,6 +973,8 @@
   });
 
   const planner = document.getElementById("departure-form");
+  const departureControl = planner.elements.namedItem("departure");
+  const syncDeparture = setupTimePicker(departureControl);
   const result = document.getElementById("departure-result");
   const limitLabel = document.querySelector("[data-return-limit-label]");
   const limitTime = document.querySelector("[data-return-limit]");
@@ -974,6 +985,8 @@
     .map(node => [node, [...node.childNodes].map(child => child.cloneNode(true))]);
   const meterNames = ["entry", "ride", "bags"];
   const plannerFields = ["departure", ...meterNames];
+  const bufferFields = meterNames.map(name => planner.elements.namedItem(name));
+  const bufferError = document.getElementById("departure-buffer-error");
   const plannerKey = () => storageKey + ".departure." + activePlan;
   let calculatedReturn = null;
 
@@ -1032,22 +1045,42 @@
       const control = planner.elements.namedItem(key);
       control.value = fields?.[key] ?? control.defaultValue;
     }
+    syncDeparture();
+    resetBufferError();
     renderDeparture(fields);
   }
 
-  planner.addEventListener("invalid", ({target}) => {
-    const buffers = target.closest(".planner-buffers");
-    if (buffers) buffers.open = true;
+  function resetBufferError() {
+    bufferError.textContent = "";
+    for (const field of bufferFields) field.removeAttribute("aria-invalid");
+  }
+
+  planner.addEventListener("invalid", event => {
+    const field = event.target;
+    if (!bufferFields.includes(field)) return;
+    event.preventDefault();
+    field.closest(".planner-buffers").open = true;
+    bufferError.textContent = "请填 0–1439 分钟的整数。";
+    field.setAttribute("aria-invalid", "true");
+    if (field === bufferFields.find(input => !input.validity.valid)) field.focus();
   }, true);
+  planner.addEventListener("input", ({target}) => {
+    if (!bufferFields.includes(target) || !target.validity.valid) return;
+    target.removeAttribute("aria-invalid");
+    if (bufferFields.every(field => field.validity.valid)) resetBufferError();
+  });
   planner.addEventListener("submit", (event) => {
     event.preventDefault();
     const fields = Object.fromEntries(new FormData(planner));
+    for (const field of bufferFields) fields[field.name] = String(field.valueAsNumber);
     if (!validDeparture(fields)) return;
     writeStorage(plannerKey(), JSON.stringify(fields));
     renderDeparture(fields);
   });
   planner.addEventListener("reset", () => {
     writeStorage(plannerKey(), "");
+    syncDeparture(departureControl.defaultValue);
+    resetBufferError();
     renderDeparture(null);
   });
   window.addEventListener("storage", (event) => { if (event.key === plannerKey()) restorePlanner(); });

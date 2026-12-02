@@ -339,7 +339,14 @@
   .day-nav .day-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .day-nav b { min-width: 1.56rem; padding: .17rem .22rem; font: 460 .87rem/1.25 var(--reading); }
   .day-nav a[aria-current] b { color: #fff6e4; background: color-mix(in srgb,#994a35 88%,transparent); border-radius: 1rem; }
-  .day-page { --clock-width: 2.51rem; --thread-gap: .82rem; row-gap: var(--phone-gap); padding-block-start: 1.06rem; }
+  .day-page {
+    --clock-width: 2.32rem;
+    --thread-gap: .5rem;
+    --thread: .27rem;
+    --text-start: 1rem;
+    row-gap: var(--phone-gap);
+    padding-block-start: 1.06rem;
+  }
   .day-heading h3 { font-size: clamp(1.41rem,5.76vw,1.8rem); font-weight: var(--phone-title-weight); margin-block: .31rem .48rem; line-height: 1.31; }
   .day-meta,.endpoint-role { font-weight: var(--phone-label-weight); font-size: .79rem; }
   .day-meta span { font-weight: 400; }
@@ -367,9 +374,9 @@
     padding: .53rem .47rem .42rem;
   }
   .day-stage h4 { font-weight: var(--phone-title-weight); }
-  .activity summary,.activity summary time,.fallback > summary,.sheet > summary { font-weight: var(--phone-label-weight); }
-  .activity summary { min-block-size: var(--tap-size); padding-block: .43rem; }
-  .activity-body { padding-inline: .22rem .15rem; line-height: 1.76; }
+  .activity > summary,.activity > summary time,.fallback > summary,.sheet > summary { font-weight: var(--phone-label-weight); }
+  .activity > summary { min-block-size: var(--tap-size); padding-block: .43rem; padding-inline-start: var(--text-start); }
+  .activity-body { padding-inline-end: .15rem; line-height: 1.76; }
   .fallback > summary,.sheet > summary { min-block-size: var(--tap-size); padding-block: .32rem; }
   .field-step-name,.condition,.ferry-times time { font-weight: 450; }
   .ferry-times a { min-height: 52px; gap: .19rem; padding-block: .36rem; }
@@ -407,11 +414,10 @@
   .sight-line { font-size: .86rem; line-height: 1.66; }
   .sight-use { font-weight: 420; }
   .place-lookup > summary,.place-group > summary,.place-entry > summary,.place-viewer-head h2 { font-weight: var(--phone-title-weight); }
-  .place-controls label,.place-types button,.departure-form > label { font-weight: var(--phone-label-weight); }
+  .place-types button { font-weight: var(--phone-label-weight); }
   .place-lookup > summary { min-height: 48px; padding-inline: var(--phone-inset); font-size: 1.03rem; }
   .place-lookup-body { padding-inline: var(--phone-inset); }
   .place-controls { grid-template-columns: minmax(0,1fr); gap: .53rem; }
-  .place-controls :is(select,input),.departure-form input { font-size: 1rem; min-height: var(--tap-size); border-radius: .65rem; }
   .place-types { gap: .08rem .18rem; }
   .place-types button { padding-inline: .37rem; font-size: var(--phone-control-text); }
   .place-viewer,.place-viewer:has(.place-media[hidden]) { width: 100%; margin: auto auto 0; border-radius: .7rem .7rem 0 0; }

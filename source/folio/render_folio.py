@@ -902,10 +902,18 @@ class FieldGuide:
             for key, label in (("all", "全部"), ("sight", "景点"), ("stay", "住宿"), ("transport", "交通"), ("food", "美食"))
         )
         return (
-            '<div class="place-controls js-only"><label for="place-query">搜全程地点'
-            '<input id="place-query" type="search" placeholder="地名、酒店或车站"></label>'
-            '<label class="date-field" for="place-day">按天查看'
-            f'<select id="place-day"><option value="all">全程地点</option>{options}</select></label></div>'
+            '<div class="place-controls js-only"><div class="form-field"><label for="place-query">搜全程地点</label>'
+            '<div class="field-control search-field"><input class="field-value" id="place-query" type="search" '
+            'placeholder="地名、酒店或车站"><i class="field-icon field-search" aria-hidden="true"></i>'
+            '<button class="field-clear" id="place-query-clear" type="button" aria-label="清空搜索" hidden></button></div></div>'
+            '<div class="form-field"><label id="place-day-label" for="place-day">按天查看</label>'
+            '<div class="field-control select-field">'
+            f'<select class="field-value" id="place-day"><option value="all">全程地点</option>{options}</select>'
+            '<button class="field-value field-trigger" id="place-day-trigger" type="button" popovertarget="place-day-picker" '
+            'aria-labelledby="place-day-label place-day-value" aria-expanded="false" hidden>'
+            '<span id="place-day-value">全程地点</span></button><i class="field-icon field-chevron" aria-hidden="true"></i>'
+            '<div class="field-popup field-options" id="place-day-picker" popover aria-labelledby="place-day-label" role="group" hidden></div>'
+            '</div></div></div>'
             '<div class="place-types js-only" role="group" aria-label="筛选地点类型">' + type_buttons + '</div>'
         )
 
@@ -1001,20 +1009,40 @@ class FieldGuide:
         defaults = return_plan_values(self.route, self.activities)
         departure = defaults["departure"]
         buffers = join(
-            f'<label>{label}<span class="buffer-input"><input type="number" name="{key}" value="{defaults.get(key, 0)}"'
-            f' inputmode="numeric" min="0" max="1439" required> 分钟</span></label>'
+            f'<div class="form-field"><label for="buffer-{key}">{label}</label><div class="field-control buffer-input">'
+            f'<input class="field-value" id="buffer-{key}" type="number" name="{key}" value="{defaults.get(key, 0)}"'
+            f' inputmode="numeric" min="0" max="1439" aria-describedby="buffer-{key}-unit departure-buffer-error" required>'
+            f'<span class="field-unit" id="buffer-{key}-unit">分钟</span></div></div>'
             for key, label in (("entry", "值机与安检"), ("ride", "去机场"), ("bags", "酒店退房取箱"))
+        )
+        clock_fields = join(
+            f'<div class="form-field"><label for="departure-{part}">{label}</label><div class="clock-adjust">'
+            f'<button type="button" data-clock-adjust="-1" aria-controls="departure-{part}" aria-label="{label}减一"></button>'
+            f'<input class="field-value" id="departure-{part}" type="number" min="0" max="{maximum}" '
+            f'inputmode="numeric" aria-describedby="departure-time-error" required>'
+            f'<button type="button" data-clock-adjust="1" aria-controls="departure-{part}" aria-label="{label}加一"></button>'
+            '</div></div>'
+            for part, label, maximum in (("hour", "小时", 23), ("minute", "分钟", 59))
         )
         return (
             '<details class="sheet js-only return-planner" id="return-calculator"><summary>用票面时间算出门</summary>'
             '<div class="sheet-body"><p class="planner-note">按机票填写烟台起飞时间。计算后更新上面的出门时刻，并记住本机填写的时间和预留分钟数。</p>'
             '<form id="departure-form" class="departure-form">'
-            f'<label for="departure">起飞时间 <input id="departure" type="time" name="departure" value="{departure}" required>'
-            '</label><div class="actions"><button class="button primary">计算</button>'
+            '<div class="form-field"><label id="departure-label" for="departure">起飞时间</label><div class="field-control time-field">'
+            f'<input class="field-value" id="departure" type="time" name="departure" value="{departure}" required>'
+            '<button class="field-value field-trigger" id="departure-trigger" type="button" popovertarget="departure-picker" '
+            f'aria-labelledby="departure-label departure-value" aria-expanded="false" hidden><span id="departure-value">{departure}</span></button>'
+            '<i class="field-icon field-clock" aria-hidden="true"></i><i class="field-icon field-chevron" aria-hidden="true"></i></div></div>'
+            '<div class="actions"><button class="button primary">计算</button>'
             '<button type="reset" class="chip">恢复示例</button></div>'
-            f'<details class="planner-buffers"><summary>调整预留时间</summary><div>{buffers}</div></details>'
+            f'<details class="planner-buffers"><summary>调整预留时间</summary><div>{buffers}'
+            '<output class="field-error" id="departure-buffer-error" aria-live="polite"></output></div></details>'
             '<output id="departure-result" aria-live="polite"></output>'
             '<a class="text-action" href="#return-times-title" id="return-result-link" hidden>看已更新的返程时限</a>'
+            '</form><form class="field-popup time-picker" id="departure-picker" popover aria-labelledby="departure-label" novalidate hidden>'
+            f'<div class="clock-fields">{clock_fields}</div>'
+            '<output id="departure-time-error" class="field-error" aria-live="polite"></output>'
+            '<div class="clock-actions"><button type="submit" class="button primary">采用时间</button></div>'
             '</form></div></details>'
         )
 
@@ -1216,10 +1244,10 @@ class FieldGuide:
             f':root{{--motifs:url("{texture}");--ornaments:url("{ornaments}")}}\n'
         ) + "\n".join(
             (self.folder / name).read_text(encoding="utf-8")
-            for name in ("style.css", "atlas.css", "gallery.css", "directory.css", "steps.css", "phone.css")
+            for name in ("style.css", "atlas.css", "gallery.css", "directory.css", "steps.css", "phone.css", "controls.css")
         )
         script = "\n".join(
-            (self.folder / name).read_text(encoding="utf-8") for name in ("browse.js", "app.js", "atlas.js")
+            (self.folder / name).read_text(encoding="utf-8") for name in ("browse.js", "controls.js", "app.js", "atlas.js")
         )
         if "</style" in styles.lower() or "</script" in script.lower():
             raise ValueError("内嵌样式与脚本应为完整源文件")

@@ -320,18 +320,19 @@
 #viewer-count { color: var(--muted); font-size: .81rem; font-variant-numeric: tabular-nums; }
 
 .day-clock {
-  --thumb: 18px;
+  --thumb: 17px;
   margin: .6rem 0 .93rem;
   padding: .48rem 0 .16rem;
   border-top: 1px solid var(--rule);
 }
 .day-clock label { font-size: .91rem; font-weight: 630; color: #355747; }
-.clock-axis { position: relative; height: 44px; }
+.clock-axis { position: relative; height: var(--tap-size); }
 .clock-ticks {
   position: absolute;
   inset: calc(50% - 1px) calc(var(--thumb) / 2) auto;
-  height: 1px;
-  background: #8ba193;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--field-track);
   pointer-events: none;
 }
 .time-mark {
@@ -339,16 +340,17 @@
   left: var(--mark);
   top: 50%;
   transform: translate(-50%,-50%);
-  width: 5px;
-  height: 9px;
-  background: #617e6e;
+  width: 3px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--field-green);
 }
-.time-mark[data-active] { background: #a3422f; }
+.time-mark[data-active] { background: var(--field-active); }
 .clock-axis input {
   appearance: none;
   position: relative;
   width: 100%;
-  height: 44px;
+  height: var(--tap-size);
   margin: 0;
   display: block;
   background: transparent;
@@ -361,18 +363,18 @@
   width: var(--thumb);
   height: var(--thumb);
   border-radius: 50%;
-  border: 2px solid #fff5df;
-  background: #a23f2d;
-  outline: 1px solid #a23f2d;
+  border: 2px solid var(--sheet);
+  background: var(--field-active);
+  outline: 1px solid var(--field-active);
 }
 .clock-axis input::-moz-range-thumb {
   box-sizing: border-box;
   width: var(--thumb);
   height: var(--thumb);
   border-radius: 50%;
-  border: 2px solid #fff5df;
-  background: #a23f2d;
-  outline: 1px solid #a23f2d;
+  border: 2px solid var(--sheet);
+  background: var(--field-active);
+  outline: 1px solid var(--field-active);
 }
 .clock-ends { margin-top: -.32rem; display: flex; justify-content: space-between; color: var(--muted); font-size: .79rem; font-variant-numeric: tabular-nums; }
 .clock-preview { display: flex; justify-content: space-between; align-items: baseline; gap: .36rem .75rem; }
