@@ -340,13 +340,12 @@
   .day-nav b { min-width: 1.56rem; padding: .17rem .22rem; font: 460 .87rem/1.25 var(--reading); }
   .day-nav a[aria-current] b { color: #fff6e4; background: color-mix(in srgb,#994a35 88%,transparent); border-radius: 1rem; }
   .day-page { --clock-width: 2.51rem; --thread-gap: .82rem; row-gap: var(--phone-gap); padding-block-start: 1.06rem; }
-  .day-heading h3 { font-size: clamp(1.47rem,6.3vw,1.99rem); font-weight: var(--phone-title-weight); margin-block: .31rem .48rem; line-height: 1.31; }
+  .day-heading h3 { font-size: clamp(1.41rem,5.76vw,1.8rem); font-weight: var(--phone-title-weight); margin-block: .31rem .48rem; line-height: 1.31; }
   .day-meta,.endpoint-role { font-weight: var(--phone-label-weight); font-size: .79rem; }
   .day-meta span { font-weight: 400; }
   .day-focus,.day-story { line-height: 1.76; }
   .day-guidance { margin-block: .48rem 0; padding-inline: var(--phone-inset); }
   .day-guidance h4 { font-weight: 525; }
-  .day-focus { font-size: .93rem; }
   .day-guidance .text-action { min-height: 44px; }
   .day-companion { padding-block-start: .48rem; border-block-start: 1px solid var(--chapter-rule); }
   .day-companion .day-story { margin-block-end: .72rem; }

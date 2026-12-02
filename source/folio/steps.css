@@ -62,6 +62,8 @@
   background: #a4573e;
 }
 .field-steps > li p { color: #31483b; font-size: .96rem; line-height: 1.76; }
+.day-pages .field-step-name { font-size: .88rem; }
+.day-pages .field-steps > li p { font-size: var(--day-detail-size); }
 .field-step-links { display: flex; flex-wrap: wrap; gap: 0 .66rem; }
 .field-step-links .inline-place { display: inline-flex; align-items: center; gap: .31rem; min-height: 44px; font-size: .82rem; }
 .field-step-links .inline-place::after {

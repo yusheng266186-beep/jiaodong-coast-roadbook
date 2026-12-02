@@ -161,7 +161,7 @@
   padding-block: .47rem;
 }
 .day-options li + li { border-block-start: 1px solid var(--chapter-rule); }
-.day-options li p { color: var(--muted); font-size: .93rem; line-height: 1.59; }
+.day-options li p { color: var(--muted); font-size: var(--day-detail-size); line-height: 1.59; }
 .longer-route {
   display: grid;
   grid-template-columns: minmax(0,.72fr) minmax(0,1fr);
@@ -177,7 +177,7 @@
 }
 .longer-route h3 {
   margin-block: .36rem .6rem;
-  font-size: clamp(1.49rem,3vw,2.2rem);
+  font-size: clamp(1.38rem,2.55vw,1.95rem);
 }
 .longer-sights {
   display: grid;
@@ -203,7 +203,7 @@
 }
 .longer-route li + li { border-block-start: 1px solid #bfcdbd; }
 .longer-clock { color: var(--clay-dark); font-size: .81rem; font-weight: 560; }
-.longer-route li p { color: var(--muted); font-size: .91rem; line-height: 1.76; }
+.longer-route li p { color: var(--muted); font-size: var(--day-detail-size); line-height: 1.76; }
 .longer-planning { margin-block-start: .52rem; color: var(--ink); font-size: .9rem; }
 .longer-next { display: flex; flex-wrap: wrap; column-gap: 1.1rem; }
 .longer-next .text-action { font-size: .82rem; }

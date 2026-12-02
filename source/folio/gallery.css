@@ -167,6 +167,7 @@
   background: var(--surface-sand);
 }
 .meal-stop h5 { margin: 0; font: 590 clamp(1.02rem,2.3vw,1.36rem)/1.42 var(--display); }
+.day-pages .meal-stop h5 { font-size: clamp(.98rem,2.1vw,1.19rem); }
 .meal-budget,.meal-address { color: var(--muted); font-size: .82rem; line-height: 1.58; }
 .meal-budget { margin-block: .39rem .51rem; }
 .meal-budget span { color: var(--clay-dark); margin-inline-end: .25rem; }
