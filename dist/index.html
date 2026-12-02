@@ -306,6 +306,39 @@ main [id] { scroll-margin-block-start: calc(var(--mast-height) + 19px); }
   background: #1a3c35;
   color: #fff8e8;
 }
+.cover-overview {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: clamp(1rem,2.45vw,2.3rem);
+  inset-inline-start: max(var(--gutter),calc((100% - var(--width)) / 2));
+  display: inline-flex;
+  align-items: center;
+  gap: .54rem;
+  min-block-size: var(--tap-size);
+  color: #f8e7c7;
+  font-size: .88rem;
+  font-weight: 545;
+  letter-spacing: .055em;
+  line-height: 1.36;
+}
+.cover-overview .motif { inline-size: 2.42rem; block-size: 2.42rem; }
+.cover-overview-copy { display: grid; gap: .15rem; }
+.cover-overview-label {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  font-size: .73rem;
+  font-weight: 440;
+}
+.cover-overview-label::after {
+  content: "";
+  inline-size: .3em;
+  block-size: .3em;
+  border-block-end: 1px solid currentColor;
+  border-inline-end: 1px solid currentColor;
+  rotate: 45deg;
+}
+.cover-overview:hover .cover-overview-label::after { translate: 0 2px; }
 .cover-copy {
   z-index: 2;
   padding-block: clamp(2rem,7vw,5.7rem);
@@ -385,11 +418,23 @@ main [id] { scroll-margin-block-start: calc(var(--mast-height) + 19px); }
 }
 .button.primary:hover { background: color-mix(in srgb,#365f4e 91%,transparent); }
 .cover .button.primary {
-  padding-inline: 0;
+  position: relative;
+  isolation: isolate;
+  padding-inline: .72rem .65rem;
   gap: .28rem;
-  color: #f7deb0;
+  color: #ffe7bd;
   background: none;
   font: 560 clamp(.82rem,1.09vw,.97rem)/1.36 var(--reading);
+}
+.cover .button.primary::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: .28rem 0;
+  border: 1px solid #e9cc9a78;
+  border-radius: 1.4rem;
+  background: #ead0a333;
+  pointer-events: none;
 }
 .cover .button.primary::after {
   inline-size: 1em;
@@ -400,6 +445,7 @@ main [id] { scroll-margin-block-start: calc(var(--mast-height) + 19px); }
   font-weight: 500;
 }
 .cover .button.primary:is(:hover,:focus-visible) { color: #fff2d7; }
+.cover .button.primary:is(:hover,:focus-visible)::before { border-color: #f2d8a9; background: #ead0a34d; }
 .cover-link { color: #e5ecdf; font-size: .88rem; }
 .cover-link:hover { color: #fff3d6; }
 .text-action::after,.cover-link::after,.chapter-hotel::after,.jump-link::after {
@@ -1277,7 +1323,7 @@ select { appearance: none; padding-inline-end: 1.52rem; text-overflow: ellipsis;
   :root { color-scheme: light; }
   body { margin: 0; padding: 0; color: #151515; background: white; font-size: 11pt; }
   .shell { width: 100%; }
-  .mast,.cover-actions,.cover-plate,.trip-rail,.day-navigation,.city-chapter,.stage-jumps,.js-only,.toast,.skip,.return-extra,.text-action,.places { display: none !important; }
+  .mast,.cover-actions,.cover-overview,.cover-plate,.trip-rail,.day-navigation,.city-chapter,.stage-jumps,.js-only,.toast,.skip,.return-extra,.text-action,.places { display: none !important; }
   .cover-spread,.return-ticket,.ferry-times,.day-page,.food-card,.sheet { background: white; color: #151515; }
   .cover-copy { padding: 0; }
   .cover h1,.cover h1 > span,.cover-meta,.cover-intro,.return-ticket *,.ferry-times * { color: #151515; }
@@ -3000,6 +3046,14 @@ select { appearance: none; padding-inline-end: 1.52rem; text-overflow: ellipsis;
     min-height: 0;
     background: none;
   }
+  .cover-overview {
+    inset-block-start: calc(env(safe-area-inset-top,0px) + clamp(.85rem,3.7vw,1.5rem));
+    inset-inline-start: var(--gutter);
+    color: #234137;
+    font-size: .84rem;
+    text-shadow: 0 1px 6px #f8edd2b8;
+  }
+  .cover-overview:focus-visible { outline-color: #315746; }
   .cover-copy {
     grid-area: 1 / 1;
     align-self: end;
@@ -3031,7 +3085,7 @@ select { appearance: none; padding-inline-end: 1.52rem; text-overflow: ellipsis;
     text-wrap: pretty;
   }
   .cover-actions { gap: .03rem .72rem; margin-block-start: .57rem; }
-  .cover .cover-actions .primary { font-size: .8rem; }
+  .cover .cover-actions .primary { padding-inline: .64rem .59rem; font-size: .8rem; }
   .cover-actions .cover-link { gap: .29rem; font-size: .79rem; font-weight: 475; }
   .cover :is(figcaption,.trip-rail) :focus-visible { outline-color: var(--clay); }
 
@@ -3453,22 +3507,25 @@ select { appearance: none; padding-inline-end: 1.52rem; text-overflow: ellipsis;
 }
 
 @container phone-cover (inline-size < 19rem) {
+  .cover-overview { color: #f5e4c8; text-shadow: none; }
+  .cover-overview:focus-visible { outline-color: #f1d9ac; }
   .cover-copy {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     align-self: stretch;
     gap: 1.3rem;
-    padding-block-start: max(1.06rem,env(safe-area-inset-top,0px));
+    padding-block-start: calc(env(safe-area-inset-top,0px) + 3.85rem);
   }
   .cover-plate img { object-position: 50% 66%; }
   .cover-plate .art-image::after {
-    background: linear-gradient(180deg,#102d27cd,#102d277a 14%,transparent 32%,transparent 44%,#102d2756 55%,#0c3028b0 73%,#0c2822e0);
+    background: linear-gradient(180deg,#102d27cd,#102d2797 23%,transparent 43%,#102d2756 55%,#0c3028b0 73%,#0c2822e0);
   }
 }
 
 @media screen and (max-width: 700px) and (orientation: landscape),
        screen and (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .cover-overview { inset-inline: auto var(--gutter); }
   .cover-copy {
     align-self: start;
     inline-size: min(19rem,calc(37% - var(--gutter)));
@@ -3480,6 +3537,7 @@ select { appearance: none; padding-inline-end: 1.52rem; text-overflow: ellipsis;
   .cover-plate .art-image::after {
     background:
       linear-gradient(90deg,#0d2c26eb,#0d2c26a8 30%,#0d2c2633 40%,transparent 54%),
+      radial-gradient(ellipse at 91% 0%,#faedd3bf,transparent 36%),
       linear-gradient(0deg,#0d2c265e,transparent 33%);
   }
 }
@@ -3512,6 +3570,13 @@ select { appearance: none; padding-inline-end: 1.52rem; text-overflow: ellipsis;
   <main id="top">
     <section class="cover" data-guide-view="home" data-scenery="oldtown" aria-labelledby="trip-title">
       <div class="cover-spread">
+        <a class="cover-overview" href="#route-overview">
+          <span class="motif motif-places" aria-hidden="true"></span>
+          <span class="cover-overview-copy">
+            <span>青岛 · 威海 · 烟台</span>
+            <span class="cover-overview-label">三城落脚</span>
+          </span>
+        </a>
         <div class="cover-copy shell" id="cover-guide">
           <header>
             <p class="cover-meta">自贡往返 <span data-plan-eight="8 天 7 晚" data-plan-nine="9 天 8 晚">8 天 7 晚</span><span>5–6 人</span></p>

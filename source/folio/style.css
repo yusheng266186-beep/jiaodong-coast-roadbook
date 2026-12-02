@@ -198,6 +198,39 @@ main [id] { scroll-margin-block-start: calc(var(--mast-height) + 19px); }
   background: #1a3c35;
   color: #fff8e8;
 }
+.cover-overview {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: clamp(1rem,2.45vw,2.3rem);
+  inset-inline-start: max(var(--gutter),calc((100% - var(--width)) / 2));
+  display: inline-flex;
+  align-items: center;
+  gap: .54rem;
+  min-block-size: var(--tap-size);
+  color: #f8e7c7;
+  font-size: .88rem;
+  font-weight: 545;
+  letter-spacing: .055em;
+  line-height: 1.36;
+}
+.cover-overview .motif { inline-size: 2.42rem; block-size: 2.42rem; }
+.cover-overview-copy { display: grid; gap: .15rem; }
+.cover-overview-label {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  font-size: .73rem;
+  font-weight: 440;
+}
+.cover-overview-label::after {
+  content: "";
+  inline-size: .3em;
+  block-size: .3em;
+  border-block-end: 1px solid currentColor;
+  border-inline-end: 1px solid currentColor;
+  rotate: 45deg;
+}
+.cover-overview:hover .cover-overview-label::after { translate: 0 2px; }
 .cover-copy {
   z-index: 2;
   padding-block: clamp(2rem,7vw,5.7rem);
@@ -277,11 +310,23 @@ main [id] { scroll-margin-block-start: calc(var(--mast-height) + 19px); }
 }
 .button.primary:hover { background: color-mix(in srgb,#365f4e 91%,transparent); }
 .cover .button.primary {
-  padding-inline: 0;
+  position: relative;
+  isolation: isolate;
+  padding-inline: .72rem .65rem;
   gap: .28rem;
-  color: #f7deb0;
+  color: #ffe7bd;
   background: none;
   font: 560 clamp(.82rem,1.09vw,.97rem)/1.36 var(--reading);
+}
+.cover .button.primary::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: .28rem 0;
+  border: 1px solid #e9cc9a78;
+  border-radius: 1.4rem;
+  background: #ead0a333;
+  pointer-events: none;
 }
 .cover .button.primary::after {
   inline-size: 1em;
@@ -292,6 +337,7 @@ main [id] { scroll-margin-block-start: calc(var(--mast-height) + 19px); }
   font-weight: 500;
 }
 .cover .button.primary:is(:hover,:focus-visible) { color: #fff2d7; }
+.cover .button.primary:is(:hover,:focus-visible)::before { border-color: #f2d8a9; background: #ead0a34d; }
 .cover-link { color: #e5ecdf; font-size: .88rem; }
 .cover-link:hover { color: #fff3d6; }
 .text-action::after,.cover-link::after,.chapter-hotel::after,.jump-link::after {
@@ -1169,7 +1215,7 @@ select { appearance: none; padding-inline-end: 1.52rem; text-overflow: ellipsis;
   :root { color-scheme: light; }
   body { margin: 0; padding: 0; color: #151515; background: white; font-size: 11pt; }
   .shell { width: 100%; }
-  .mast,.cover-actions,.cover-plate,.trip-rail,.day-navigation,.city-chapter,.stage-jumps,.js-only,.toast,.skip,.return-extra,.text-action,.places { display: none !important; }
+  .mast,.cover-actions,.cover-overview,.cover-plate,.trip-rail,.day-navigation,.city-chapter,.stage-jumps,.js-only,.toast,.skip,.return-extra,.text-action,.places { display: none !important; }
   .cover-spread,.return-ticket,.ferry-times,.day-page,.food-card,.sheet { background: white; color: #151515; }
   .cover-copy { padding: 0; }
   .cover h1,.cover h1 > span,.cover-meta,.cover-intro,.return-ticket *,.ferry-times * { color: #151515; }

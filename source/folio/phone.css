@@ -86,6 +86,14 @@
     min-height: 0;
     background: none;
   }
+  .cover-overview {
+    inset-block-start: calc(env(safe-area-inset-top,0px) + clamp(.85rem,3.7vw,1.5rem));
+    inset-inline-start: var(--gutter);
+    color: #234137;
+    font-size: .84rem;
+    text-shadow: 0 1px 6px #f8edd2b8;
+  }
+  .cover-overview:focus-visible { outline-color: #315746; }
   .cover-copy {
     grid-area: 1 / 1;
     align-self: end;
@@ -117,7 +125,7 @@
     text-wrap: pretty;
   }
   .cover-actions { gap: .03rem .72rem; margin-block-start: .57rem; }
-  .cover .cover-actions .primary { font-size: .8rem; }
+  .cover .cover-actions .primary { padding-inline: .64rem .59rem; font-size: .8rem; }
   .cover-actions .cover-link { gap: .29rem; font-size: .79rem; font-weight: 475; }
   .cover :is(figcaption,.trip-rail) :focus-visible { outline-color: var(--clay); }
 
@@ -539,22 +547,25 @@
 }
 
 @container phone-cover (inline-size < 19rem) {
+  .cover-overview { color: #f5e4c8; text-shadow: none; }
+  .cover-overview:focus-visible { outline-color: #f1d9ac; }
   .cover-copy {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     align-self: stretch;
     gap: 1.3rem;
-    padding-block-start: max(1.06rem,env(safe-area-inset-top,0px));
+    padding-block-start: calc(env(safe-area-inset-top,0px) + 3.85rem);
   }
   .cover-plate img { object-position: 50% 66%; }
   .cover-plate .art-image::after {
-    background: linear-gradient(180deg,#102d27cd,#102d277a 14%,transparent 32%,transparent 44%,#102d2756 55%,#0c3028b0 73%,#0c2822e0);
+    background: linear-gradient(180deg,#102d27cd,#102d2797 23%,transparent 43%,#102d2756 55%,#0c3028b0 73%,#0c2822e0);
   }
 }
 
 @media screen and (max-width: 700px) and (orientation: landscape),
        screen and (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .cover-overview { inset-inline: auto var(--gutter); }
   .cover-copy {
     align-self: start;
     inline-size: min(19rem,calc(37% - var(--gutter)));
@@ -566,6 +577,7 @@
   .cover-plate .art-image::after {
     background:
       linear-gradient(90deg,#0d2c26eb,#0d2c26a8 30%,#0d2c2633 40%,transparent 54%),
+      radial-gradient(ellipse at 91% 0%,#faedd3bf,transparent 36%),
       linear-gradient(0deg,#0d2c265e,transparent 33%);
   }
 }
