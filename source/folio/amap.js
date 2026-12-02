@@ -13,8 +13,8 @@
   const ua = navigator.userAgent;
   const android = /Android/i.test(ua);
   const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
-  const mobile = ios || android || /Mobile|HarmonyOS/i.test(ua);
-  const inWechat = mobile && /MicroMessenger/i.test(ua);
+  const canOpenApp = ios || android;
+  const inWechat = canOpenApp && /MicroMessenger/i.test(ua);
   const handoffParam = "amap";
   const published = "https://yusheng266186-beep.github.io/jiaodong-coast-roadbook/";
   let selected;
@@ -23,17 +23,14 @@
 
   for (const link of document.querySelectorAll("a[data-amap]")) link.setAttribute("aria-haspopup", "dialog");
 
-  function appDestination(url, webUrl) {
-    if (url.pathname !== "/search" || (!ios && !android)) return url.href;
-    const keyword = url.searchParams.get("keyword");
-    if (!keyword) return url.href;
-    const city = url.searchParams.get("city");
+  function appDestination(url, link) {
+    const keyword = url.searchParams.get("keyword") || link.dataset.amapName;
+    const city = url.searchParams.get("city") || link.dataset.amapCity;
     const term = city && !/^\d+$/.test(city) && !keyword.includes(city) ? city + " " + keyword : keyword;
     const query = "sourceApplication=jiaodong-roadbook&" + (ios ? "name=" : "keywords=") + encodeURIComponent(term) + "&dev=0";
     if (ios) return "iosamap://poi?" + query;
     if (/Chrome|EdgA|SamsungBrowser/i.test(ua)) {
-      return "intent://poi?" + query + "#Intent;scheme=androidamap;package=com.autonavi.minimap;S.browser_fallback_url=" +
-        encodeURIComponent(webUrl) + ";end";
+      return "intent://poi?" + query + "#Intent;scheme=androidamap;package=com.autonavi.minimap;end";
     }
     return "androidamap://poi?" + query;
   }
@@ -60,11 +57,8 @@
 
     web.href = webUrl.href;
     web.target = inWechat ? "_self" : "_blank";
-    app.hidden = !mobile || inWechat;
-    if (!app.hidden) {
-      app.href = appDestination(url, webUrl.href);
-      app.target = app.protocol === "https:" ? "_blank" : "_self";
-    }
+    app.hidden = !canOpenApp || inWechat;
+    if (!app.hidden) app.href = appDestination(url, link);
     const handoff = handoffUrl(selected);
     if (inWechat && handoff.origin === location.origin) history.replaceState(history.state, "", handoff);
     copyUrl = inWechat ? handoff.href : url.href;

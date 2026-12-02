@@ -208,10 +208,11 @@ def amap_destination(href):
     return None
 
 
-def amap_link(href, key, name, address="", label="高德地图", classes="text-action"):
+def amap_link(href, key, name, address="", label="高德地图", classes="text-action", city=""):
     flags = (
-        f' target="_blank" rel="noopener noreferrer" data-amap="{quoted(key)}"'
+        f' data-amap="{quoted(key)}"'
         f' data-amap-name="{quoted(name)}" data-amap-address="{quoted(address)}"'
+        f' data-amap-city="{quoted(city)}"'
     )
     return link(href, label, classes, flags)
 
@@ -676,7 +677,7 @@ class FieldGuide:
             f'{self.day_link(7, "第 8 天 · 蓬莱")}{self.day_link(8, "第 9 天 · 返程")}</nav></div></section>'
         )
 
-    def meal_venue(self, key):
+    def meal_venue(self, key, meal_city):
         venue = self.venues[key]
         place = self.places.get(venue.get("place"), {})
         name = venue.get("name") or place["name"]
@@ -697,7 +698,8 @@ class FieldGuide:
             if source_query:
                 source = ""
         map_label = "高德查所在位置" if inside else "高德查店"
-        actions = amap_link(navigation, f"venue-{key}", map_name, address, map_label) + source
+        city = venue.get("city") or place.get("area", "").partition(" · ")[0] or meal_city
+        actions = amap_link(navigation, f"venue-{key}", map_name, address, map_label, city=city) + source
         return f'<li><strong>{quoted(name)}</strong>{paragraph(address, "meal-address")}<div class="food-actions">{actions}</div></li>'
 
     def meal_hint(self, item_id):
@@ -711,7 +713,7 @@ class FieldGuide:
             f'<header><h5 id="meal-{item_id}-title">{quoted(meal["title"])}</h5>'
             f'<p class="meal-budget"><span>餐费预留</span> {quoted(meal["budget"])}</p></header>'
             f'{paragraph(meal["approach"], "meal-approach")}'
-            f'<ul class="meal-venues">{join(self.meal_venue(key) for key in meal["venues"])}</ul>'
+            f'<ul class="meal-venues">{join(self.meal_venue(key, meal["city"]) for key in meal["venues"])}</ul>'
             f'{paragraph(meal["order"], "meal-order")}{dish_links}</section>'
         )
 
@@ -977,7 +979,7 @@ class FieldGuide:
         ) if address else ""
         maps = join(
             amap_link(entry["url"], f"place-{place['id']}" + (f"-{index}" if index else ""),
-                      place["name"], address, classes="text-action")
+                      place["name"], address, city=place["area"].partition(" · ")[0])
             if urlsplit(entry["url"]).hostname == AMAP_HOST else external_links([entry])
             for index, entry in enumerate(place["links"])
         )
