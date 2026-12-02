@@ -4,8 +4,8 @@
   const route = data.routes[0];
   const storageKey = "travel-roadbook.v1." + data.trip.id;
   const mast = document.querySelector(".mast");
-  const cover = document.querySelector(".cover-spread");
-  const phoneLayout = matchMedia("screen and (max-width: 700px)");
+  const cover = document.querySelector(".cover-plate .art-image");
+  const phoneLayout = matchMedia("screen and (max-width: 700px), screen and (orientation: landscape) and (max-height: 500px) and (pointer: coarse)");
   const dayPages = Array.from(document.querySelectorAll("[data-day-page]"));
   const allDays = dayPages.map(page => page.dataset.dayPage);
   const daysByKey = new Map(dayPages.map(page => [page.dataset.dayPage, page]));
@@ -491,7 +491,7 @@
   function trackReading() {
     readingFrame = 0;
     const mastBottom = mast.getBoundingClientRect().bottom;
-    root.classList.toggle("phone-cover", phoneLayout.matches && cover.getBoundingClientRect().bottom > innerHeight * .67);
+    root.classList.toggle("phone-cover", phoneLayout.matches && cover.getBoundingClientRect().bottom > innerHeight * .72);
     if (placeViewer.open) return;
     const line = mastBottom + 28;
     let section = "home";

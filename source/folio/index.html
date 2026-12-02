@@ -6,7 +6,9 @@
   <meta name="theme-color" content="#f7f2e6">
   <meta name="description" content="自贡往返青岛、威海和烟台的八天路书，可加住一晚。逐日路线、三城地点图册、食单和返程速查。">
   <title>$title</title>
+  <script>if (!location.hash || location.hash.split("?")[0] === "#top") document.documentElement.classList.add("phone-cover");</script>
   $preload
+  <script type="text/plain" id="font-license">$font_license</script>
   <style>$styles</style>
 </head>
 <body>
@@ -31,7 +33,8 @@
   <main id="top">
     <section class="cover" data-guide-view="home" aria-labelledby="trip-title">
       <div class="cover-spread">
-        <div class="cover-copy shell">
+        $hero
+        <div class="cover-copy shell" id="cover-guide">
           <p class="cover-meta">自贡往返 $trip_duration<span>5–6 人</span>$edition_note</p>
           <h1 id="trip-title">$cover_title</h1>
           <p class="cover-intro">$intro</p>
@@ -41,8 +44,6 @@
             <a class="cover-link cover-extra" href="#extra-day">九天怎么走</a>
           </div>
         </div>
-        $hero
-        <a class="cover-scroll phone-only" href="#route-overview">三城落脚</a>
       </div>
       <nav id="route-overview" class="trip-rail shell" aria-label="三城停留顺序">
         <p class="trip-rail-label phone-only">三城落脚</p>

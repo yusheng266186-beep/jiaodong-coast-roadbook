@@ -84,6 +84,7 @@ BUDGET_GROUPS = (
     ("威海加住日", "extra", {"extra-weihai"}),
 )
 MAP_WINDOW = (118.46, 35.73, 123.72, 38.25)
+COVER_PORTRAIT_MEDIA = "screen and (max-width: 700px) and (orientation: portrait)"
 MAP_STOPS = (
     ("qingdao", "青岛", 1, "第 1–3 天", 120.32, 36.075, "above"),
     ("weihai", "威海", 4, "第 4–5 天", 122.11, 37.489, "right"),
@@ -165,7 +166,8 @@ def join(values):
 
 
 def data_url(path):
-    return "data:image/webp;base64," + b64encode(path.read_bytes()).decode("ascii")
+    media_type = {".webp": "image/webp", ".woff2": "font/woff2"}[path.suffix]
+    return f"data:{media_type};base64," + b64encode(path.read_bytes()).decode("ascii")
 
 
 def place_url(place_id):
@@ -296,16 +298,26 @@ class FieldGuide:
         path = self.art_path(record["file"])
         address = self.asset_url(self.thumbnail(path) if self.lite else path)
         attrs = 'fetchpriority="high"' if cover else 'loading="lazy" decoding="async"'
-        art = f'<img src="{address}" alt="{quoted(record["alt"])}" {attrs}>'
+        dimensions = ' width="1280" height="854"' if cover else ""
+        art = f'<img src="{address}" alt="{quoted(record["alt"])}"{dimensions} {attrs}>'
+        if cover:
+            vertical = self.art_path("qingdao-phone.webp")
+            portrait = self.thumbnail(vertical) if self.lite else vertical
+            width, height = (432, 912) if self.lite else (863, 1822)
+            art = (f'<picture><source media="{COVER_PORTRAIT_MEDIA}" '
+                   f'srcset="{self.asset_url(portrait)}" width="{width}" height="{height}">{art}</picture>')
         credit = link(record["reference"], record.get("reference_label", "实拍参考"),
                       "image-source", ' target="_blank" rel="noopener noreferrer"')
         art_class = "cover-plate" if cover else "art-plate"
         caption = f'{quoted(record["name"])} · 据实拍生成' if caption_name else "据实拍生成"
+        label = '<span class="cover-photo-label phone-only">看横幅</span>' if cover else ""
+        action = "看横幅全图" if cover else "看全幅"
+        opener = (f'<button class="image-opener" type="button" aria-haspopup="dialog" '
+                  f'aria-label="{action} · {quoted(record["name"])}" hidden><span aria-hidden="true"></span>{label}</button>')
         return (
             f'<figure class="{art_class}" data-art="{key}" data-art-title="{quoted(record["name"])}">'
-            f'<div class="art-image">{art}<button class="image-opener" type="button" aria-haspopup="dialog" '
-            f'aria-label="看全幅 · {quoted(record["name"])}" hidden><span aria-hidden="true"></span></button></div>'
-            f'<figcaption><span>{caption}</span>{credit}</figcaption></figure>'
+            f'<div class="art-image">{art}{"" if cover else opener}</div>'
+            f'<figcaption><span>{caption}</span>{credit}{opener if cover else ""}</figcaption></figure>'
         )
 
     def place_link(self, place_id):
@@ -1197,7 +1209,12 @@ class FieldGuide:
         snapshot["tips"] = [tip for tip in snapshot["tips"] if tip["category"] not in ("使用", "图源")]
         texture = self.asset_url(self.folder / "art" / "navigation.webp")
         ornaments = self.asset_url(self.folder / "art" / "marginalia.webp")
-        styles = f':root{{--motifs: url("{texture}");--ornaments: url("{ornaments}")}}\n' + "\n".join(
+        font = self.asset_url(self.folder / "fonts" / "noto-serif-sc.woff2")
+        styles = (
+            f'@font-face{{font-family:"Roadbook Song";src:url("{font}") format("woff2");'
+            'font-weight:400 700;font-style:normal;font-display:swap}\n'
+            f':root{{--motifs:url("{texture}");--ornaments:url("{ornaments}")}}\n'
+        ) + "\n".join(
             (self.folder / name).read_text(encoding="utf-8")
             for name in ("style.css", "atlas.css", "gallery.css", "directory.css", "steps.css", "phone.css")
         )
@@ -1213,7 +1230,13 @@ class FieldGuide:
         preload = ""
         if self.downloads:
             cover_source = self.asset_url(self.art_path(self.art["qingdao"]["file"]))
-            preload = f'<link rel="preload" as="image" href="{quoted(cover_source)}" fetchpriority="high">'
+            portrait_source = self.asset_url(self.art_path("qingdao-phone.webp"))
+            preload = (
+                f'<link rel="preload" as="image" href="{quoted(portrait_source)}" fetchpriority="high" '
+                f'media="{COVER_PORTRAIT_MEDIA}">'
+                f'<link rel="preload" as="image" href="{quoted(cover_source)}" fetchpriority="high" '
+                f'media="not {COVER_PORTRAIT_MEDIA}">'
+            )
         offline, offline_options = self.offline_options()
         prep, prep_tips = self.prep()
         return template.substitute(
@@ -1226,6 +1249,7 @@ class FieldGuide:
             lodging_nights=variant("3 间 × 7 晚", "3 间 × 8 晚"),
             return_day=day_label(len(self.days), "看第 {} 天"),
             notice=quoted(self.trip["notice"]), styles=styles, script=script,
+            font_license=(self.folder / "fonts" / "OFL.txt").read_text(encoding="utf-8"),
             hero=self.image("qingdao", cover=True), stops=self.stops(), days=self.day_tabs(), chapters=self.chapters(),
             atlas=self.atlas_pages(), pins=self.map_pins(), coast=coast, scenes=self.scenes(),
             schedules=join(self.schedule(n, day) + (self.extra_day() if n == 5 else "") for n, day in enumerate(self.days, 1)),

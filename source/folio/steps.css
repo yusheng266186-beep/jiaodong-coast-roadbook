@@ -16,12 +16,12 @@
   height: 1.25rem;
   border-radius: 50%;
   background: linear-gradient(currentColor,currentColor) center / .52rem 1px no-repeat,
-              linear-gradient(currentColor,currentColor) center / 1px .52rem no-repeat #e1e8d8;
+              linear-gradient(currentColor,currentColor) center / 1px .52rem no-repeat var(--surface-sage);
 }
 .detail-toggle[aria-expanded="true"]::before {
   color: var(--clay-dark);
   background-size: .52rem 1px,1px 0;
-  background-color: #efddc5;
+  background-color: var(--surface-chosen);
 }
 .detail-toggle:active::before { transform: scale(.87); }
 .detail-toggle:hover { color: var(--clay-dark); }

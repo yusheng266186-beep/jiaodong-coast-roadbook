@@ -182,7 +182,8 @@
     return frames.map(frame => {
       const art = frame.querySelector("img");
       const credit = frame.querySelector(".image-source");
-      return {title:frame.dataset.artTitle, src:art.currentSrc || art.src, alt:art.alt, href:credit.href, credit:credit.textContent};
+      const src = frame.classList.contains("cover-plate") ? art.src : art.currentSrc || art.src;
+      return {title:frame.dataset.artTitle, src, alt:art.alt, href:credit.href, credit:credit.textContent};
     });
   }
 

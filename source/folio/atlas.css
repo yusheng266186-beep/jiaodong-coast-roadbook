@@ -13,7 +13,7 @@
   position: relative;
   isolation: isolate;
   aspect-ratio: 5 / 3;
-  background: #ceded5;
+  background: var(--surface-sage);
 }
 .coast-map-board canvas,.coast-pins { position: absolute; inset: 0; width: 100%; height: 100%; }
 .coast-map-board canvas { display: block; }
@@ -35,7 +35,7 @@
   height: 10px;
   border: 2px solid #335c53;
   border-radius: 50%;
-  background: #f7f1df;
+  background: var(--surface-chrome);
 }
 .coast-pin:is([aria-current],:hover) { color: #713521; z-index: 1; }
 .coast-pin[aria-current]::before {
@@ -91,7 +91,7 @@
 .city-notes { margin-top: .3rem; }
 .city-chapter .sheet-body h3 { margin: .24rem 0 .37rem; font-size: 1.3rem; }
 .city-chapter .sheet-body p { color: var(--muted); }
-.atlas-page .art-plate img { aspect-ratio: 2.04; background: #eee2c9; }
+.atlas-page .art-plate img { aspect-ratio: 2.04; background: var(--surface-light); }
 .atlas-page[data-atlas-day="6"] img { object-position: 50% 44%; }
 .atlas-caption {
   display: flex;
@@ -132,7 +132,7 @@
 .day-illustration img {
   aspect-ratio: 2.12;
   object-fit: cover;
-  background: #e6dfcc;
+  background: var(--surface-light);
 }
 .day-illustration-link > span {
   display: flex;
@@ -169,7 +169,7 @@
   gap: clamp(.9rem,5.5vw,4.7rem);
   padding: clamp(1rem,3.6vw,2.6rem);
   margin: 0 0 clamp(1.4rem,3.2vw,2.75rem);
-  background: #e3ebe0;
+  background: var(--surface-sage);
   border-block-start: 2px solid #93a997;
 }
 .enhanced #extra-day {
@@ -191,7 +191,7 @@
 .longer-sights img {
   aspect-ratio: 1.55;
   object-fit: cover;
-  background: #d0dbcb;
+  background: var(--surface-sage);
 }
 .longer-route ol { padding: 0; list-style: none; }
 .longer-route li {
@@ -245,20 +245,20 @@
   width: 100%;
   cursor: zoom-in;
 }
-.image-opener span {
+.image-opener > span:first-child {
   position: absolute;
   top: .62rem;
   right: .62rem;
-  width: 2.13rem;
-  height: 2.13rem;
+  width: var(--photo-disc,2.13rem);
+  height: var(--photo-disc,2.13rem);
   display: grid;
   place-content: center;
   border-radius: 50%;
   color: #254638;
-  background: #fff2d8ed;
+  background: var(--surface-dialog);
   box-shadow: 0 2px 6px #17281b2e;
 }
-.image-opener span::before {
+.image-opener > span:first-child::before {
   content: "";
   width: 1.05rem;
   height: 1.05rem;
@@ -272,8 +272,8 @@
     linear-gradient(currentColor,currentColor) right bottom / .37rem 1px no-repeat,
     linear-gradient(currentColor,currentColor) right bottom / 1px .37rem no-repeat;
 }
-.image-opener:is(:hover,:focus-visible) span { color: #fff2d8; background: #254638; }
-.image-opener:active span { transform: scale(.88); }
+.image-opener:is(:hover,:focus-visible) > span:first-child { color: #fff2d8; background: color-mix(in srgb,#254638 92%,transparent); }
+.image-opener:active > span:first-child { transform: scale(.88); }
 .image-opener:focus-visible { outline-offset: -4px; outline-color: #ffebc0; }
 .cover-plate .image-opener {
   inset: auto var(--gutter) 2.4rem auto;
@@ -282,7 +282,7 @@
   height: 44px;
   border-radius: 50%;
 }
-.cover-plate .image-opener span { inset: .24rem; width: auto; height: auto; }
+.cover-plate .image-opener > span:first-child { inset: .24rem; width: auto; height: auto; }
 .image-viewer {
   width: min(1040px,94vw);
   max-width: 94vw;
@@ -290,11 +290,11 @@
   max-height: 92dvh;
   padding: clamp(.78rem,2.25vw,1.6rem);
   border: 0;
-  background: #f6f0e3;
+  background: var(--surface-dialog);
   color: var(--ink);
   overscroll-behavior: contain;
 }
-.image-viewer::backdrop { background: #122922e3; }
+.image-viewer::backdrop { background: var(--surface-scrim); }
 :root:has(.image-viewer[open]) { overflow: hidden; }
 .viewer-header,.viewer-footer,.viewer-controls { display: flex; align-items: center; }
 .viewer-header,.viewer-footer { justify-content: space-between; gap: .3rem .85rem; }
@@ -303,7 +303,7 @@
 .viewer-close { flex: 0 0 auto; }
 .viewer-picture {
   min-width: 0;
-  background: #e9e2ce;
+  background: var(--surface-light);
   touch-action: pan-y pinch-zoom;
 }
 .viewer-picture img {
@@ -411,7 +411,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-motion="reduced"]) .coast-pin::before { transition: transform 180ms var(--ease); }
-  :root:not([data-motion="reduced"]) .image-opener span {
+  :root:not([data-motion="reduced"]) .image-opener > span:first-child {
     transition: background-color 145ms var(--ease), color 145ms var(--ease), transform 145ms var(--ease);
   }
   :root.enhanced:not([data-motion="reduced"]) .atlas-page:not([hidden]) .art-image {
