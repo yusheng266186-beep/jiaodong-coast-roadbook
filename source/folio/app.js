@@ -74,8 +74,6 @@
       link, target:document.getElementById(link.hash.slice(1))
     }))}
   ]));
-  const mealPlans = [...document.querySelectorAll(".meal-plan")];
-  const phoneMealChoices = new WeakMap();
   const coastScenery = sceneryStage(document.getElementById("coast-scenery"));
   const placeScenery = sceneryStage(document.getElementById("place-scenery"));
   const navLinks = Array.from(document.querySelectorAll("[data-guide-tab]"));
@@ -400,12 +398,6 @@
     revealDay();
   }
 
-  function arrangeMealPlans() {
-    for (const plan of mealPlans) {
-      plan.open = !phoneLayout.matches || !!phoneMealChoices.get(plan) || plan.contains(document.activeElement);
-    }
-  }
-
   function setMapDay(key) {
     if (!calendar.includes(key)) key = "1";
     const day = dayNumber(key);
@@ -549,6 +541,7 @@
   }
 
   function reveal(target) {
+    revealMenuDish(target);
     for (let node = target; node; node = node.parentElement) {
       if (node.tagName === "DETAILS") node.open = true;
     }
@@ -581,7 +574,7 @@
     scrollFrame = requestAnimationFrame(() => {
       if (y !== undefined) window.scrollTo({top:y, behavior:"instant"});
       else if (target?.id === "top") window.scrollTo({top:0, behavior:"instant"});
-      else target?.scrollIntoView({block:"start", behavior:"instant"});
+      else (target?.closest("[data-menu-page]") || target)?.scrollIntoView({block:"start", behavior:"instant"});
       const node = focus || (target?.tagName === "DETAILS" ? target.firstElementChild : target?.querySelector(":scope > header h2") || target);
       if (node?.isConnected && node.getClientRects().length) {
         if (!node.matches("a,button,input,summary,[tabindex]")) node.tabIndex = -1;
@@ -619,7 +612,9 @@
     showRouteBack(entry, target);
     if (restore && entry?.y !== undefined) {
       restoreLookup(entry);
-      positionView({y:entry.y, focus:entryFocus.get(entry.id)});
+      const focus = entryFocus.get(entry.id);
+      revealMenuDish(focus?.isConnected ? focus : target);
+      positionView({y:entry.y, focus});
       return;
     }
     const atlasDay = target?.closest("[data-atlas-day]");
@@ -701,14 +696,9 @@
   if (phoneLayout.matches) {
     for (const guidance of document.querySelectorAll(".day-guidance")) guidance.open = false;
   }
-  arrangeMealPlans();
-  phoneLayout.addEventListener("change", ({matches}) => {
-    if (!matches) {
-      for (const plan of mealPlans) phoneMealChoices.set(plan, plan.open);
-    }
-    arrangeMealPlans();
-    arrangePlaceAddress();
-  });
+  const revealMenuDish = setupFoodMenus({storageKey, readStorage, writeStorage});
+  setupSightBrowsers(root);
+  phoneLayout.addEventListener("change", arrangePlaceAddress);
   measureBars();
   if (typeof ResizeObserver !== "undefined") {
     const bars = new ResizeObserver(measureBars);

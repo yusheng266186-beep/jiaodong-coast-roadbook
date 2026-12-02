@@ -199,7 +199,8 @@
     button.hidden = false;
     button.addEventListener("click", () => {
       const film = frame.closest("[data-film]");
-      const members = film ? Array.from(film.querySelectorAll("figure[data-art]")) : [frame];
+      const eligible = film?.closest("[data-menu-ready]") ? "[data-menu-eligible] " : "";
+      const members = film ? [...film.querySelectorAll(eligible + "figure[data-art]")] : [frame];
       open(photosOf(members), members.indexOf(frame), button);
     });
   }

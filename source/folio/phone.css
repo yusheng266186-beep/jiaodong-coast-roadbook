@@ -295,40 +295,31 @@
   .route-atlas { gap: 1.19rem; }
   .coast-chart figcaption { line-height: 1.5; }
 
-  .city-gallery-intro { grid-template-columns: minmax(0,1fr); gap: 0; }
-  .city-gallery-intro > div { padding: .92rem var(--phone-inset) .87rem; }
+  .city-gallery:nth-of-type(n) .city-gallery-intro {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-areas: "view" "copy";
+    gap: 0;
+  }
+  .city-gallery:nth-of-type(n) .city-gallery-intro > div { padding: .92rem var(--phone-inset) .87rem; }
   .city-view img { height: auto; aspect-ratio: 2.24; }
   .city-gallery-intro h3 { font-size: clamp(1.77rem,7vw,2.49rem); }
   .city-gallery-intro p:not([class]) { max-inline-size: none; font-size: .9rem; line-height: 1.67; }
   .city-gallery-heading,.sight-group h4,.sight-card-title { font-weight: 440; }
-  .city-areas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 .86rem;
-    margin-block-start: .22rem;
-    border-block-start: 1px solid var(--chapter-rule);
-  }
-  .city-area-link {
-    display: inline-flex;
-    align-items: center;
-    gap: .42rem;
-    min-height: 44px;
-    color: var(--pine);
-    font-size: .83rem;
-    line-height: 1.4;
-  }
-  .city-area-link::before {
-    content: "";
-    flex: 0 0 .35rem;
-    height: .35rem;
-    border: solid var(--clay);
-    border-width: 0 1px 1px 0;
-    rotate: 45deg;
-    translate: 0 -2px;
-  }
-  .city-area-link:hover { color: var(--clay-dark); }
   .city-gallery + .city-gallery { padding-block-start: 1rem; }
-  .sight-grid { gap: 1rem .74rem; }
+  [data-sight-browser] .sight-grid { gap: .75rem; }
+  [data-sight-browser] .sight-grid > li:nth-child(n) {
+    flex-basis: 78%;
+    margin-block-start: .68rem;
+  }
+  [data-sight-browser] .sight-grid > [data-sight-lead]:nth-child(n) {
+    flex-basis: 89%;
+    margin-block-start: 0;
+  }
+  .sight-picture img { aspect-ratio: 1.48; }
+  [data-sight-lead] .sight-picture img { aspect-ratio: 1.58; }
+  .sight-toolbar { margin-block-end: .3rem; }
+  .sight-index ul { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 .65rem; }
+  .sight-index a { min-block-size: 52px; }
   .sight-card-title { line-height: 1.47; }
   .sight-line { font-size: .86rem; line-height: 1.66; }
   .sight-use { font-weight: 420; }
@@ -354,6 +345,37 @@
   .place-viewer-quick + .place-media[hidden] + #place-viewer-info { margin-block-start: .87rem; }
 
   .food-city > header { padding-block: .72rem .5rem; }
+  [data-menu-ready] {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-areas: "toolbar" "dishes" "plate";
+    gap: .48rem;
+  }
+  .menu-toolbar { gap: 0 .18rem; }
+  .menu-filters { gap: 0 .05rem; }
+  .menu-filters button { padding-inline: .36rem; font-size: .8rem; }
+  .menu-toolbar .folio-turn { gap: .03rem; }
+  .menu-toolbar .folio-turn output { min-inline-size: 2.45rem; font-size: .73rem; }
+  .menu-choices {
+    display: flex;
+    align-items: stretch;
+    gap: .32rem;
+    overflow: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #c5a78a transparent;
+    padding: .16rem .13rem .35rem;
+    background: color-mix(in srgb,#fbf2e3 45%,transparent);
+  }
+  .menu-choices li { flex: 0 0 auto; }
+  .menu-choices button {
+    padding: .29rem .56rem;
+    border-block-end: 0;
+    white-space: nowrap;
+  }
+  .menu-choices button[aria-pressed="true"] { border-inline-start: 0; border-radius: .4rem; }
+  [data-menu-ready] .food-card[data-menu-current] .art-plate img { aspect-ratio: 1.72; }
+  [data-menu-ready] .food-card .image-opener span { transform: none; }
+  [data-menu-ready] .dish-details .food-copy { padding-inline: 0; background: none; }
   .meal-plan { margin-block-end: .85rem; }
   .meal-plan > summary {
     display: flex;

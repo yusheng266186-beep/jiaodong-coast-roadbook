@@ -138,6 +138,9 @@ DISHES = (
 )
 MEAL_AREAS = {"hanle", "pichai", "nanhong", "zhongshan", "may4", "taidong", "changfeng", "suocheng", "chaoyang"}
 FOOD_LEADS = {"spicy-clams", "potstickers", "fish-pot", "yangnyeom", "sea-rice", "noodle"}
+SIGHT_LEADS = {2: "church", 3: "badaguan", 4: "lighthouse-wh", 5: "liugong",
+               None: "half-moon", 6: "chaoyang", 7: "penglai"}
+MENU_AREAS = ("中山路 · 台东 · 浮山湾", "韩乐坊 · 长峰", "芝罘老城 · 蓬莱")
 FOOD_EVIDENCE = {
     "sea-jelly": ("青岛市文旅局 · 街巷特色美食", "https://www.qingdao.gov.cn/zwgk/xxgk/whly/gkml/gzxx/202512/t20251222_10415836.shtml"),
     "potstickers": ("青岛市文旅局 · 街巷特色美食", "https://www.qingdao.gov.cn/zwgk/xxgk/whly/gkml/gzxx/202512/t20251222_10415836.shtml"),
@@ -678,7 +681,7 @@ class FieldGuide:
             city, _, district = area.partition(" · ")
             day = self.day_numbers[item]
             hour = int(item_start(self.activities[item][1]).partition(":")[0])
-            meal = "午饭" if hour < 15 else "晚饭"
+            period, meal = ("lunch", "午饭") if hour < 15 else ("dinner", "晚饭")
             date = day_label(day, "第 {} 天") + quoted(meal + (f" · {district}" if district else ""))
             source = FOOD_EVIDENCE.get(art)
             credit = citation(source[1], source[0]) if source else ""
@@ -688,8 +691,8 @@ class FieldGuide:
                 nearby = "蒸汽海鲜" if art == "pl-steam" else "鲁菜馆"
                 query = urlencode({"keyword": f"蓬莱{nearby}", "city": "烟台", "src": "jiaodong-roadbook", "callnative": 0})
                 where = citation(f"https://uri.amap.com/search?{query}", f"查蓬莱城区{nearby}", "text-action")
-            menus[city].append(
-                f'<article class="food-card" id="food-{art}">'
+            card = (
+                f'<article class="food-card" id="food-{art}" data-menu-page="{art}">'
                 f'{self.image(art, caption_name=False) if not self.lite or art in FOOD_LEADS else ""}'
                 f'<details class="dish-details" id="dish-{art}">'
                 f'<summary><span class="dish-day">{date}</span><span class="dish-name">{quoted(dish)}</span></summary>'
@@ -697,20 +700,58 @@ class FieldGuide:
                 f'{plan_paragraph(desc, "dish-description")}<div class="food-actions">'
                 f'{where}'
                 f'<a class="text-action" href="#meal-{item}">{day_label(day, "去第 {} 天餐段")}</a>'
-                f'{credit}</div></div></details></article>'
+                f'{credit}</div></div></details>'
+                f'<button class="want-dish js-only" type="button" data-menu-save aria-pressed="false">'
+                f'<span aria-hidden="true"></span><span>想吃</span><span class="sr-only"> · {quoted(dish)}</span></button></article>'
             )
+            menus[city].append((art, dish, period, card))
         return join(
             f'<section class="food-city" data-food-city="{quoted(city)}" '
             f'id="menu-city-{number}" data-scenery="{DAY_ART[CITIES[number - 1][3] - 1][0]}" aria-labelledby="menu-city-{number}-title">'
-            f'<header><h3 class="subhead" id="menu-city-{number}-title">{quoted(city)}</h3><span>{len(cards)} 道</span></header>'
+            f'<header><div><h3 class="subhead" id="menu-city-{number}-title">{quoted(city)}</h3>'
+            f'<p class="menu-areas">{MENU_AREAS[number - 1]}</p></div><span>{len(cards)} 道</span></header>'
+            f'{self.menu_book(city, number, cards)}'
             f'{self.meal_guides(MEAL_GUIDES[number - 1], dishes, self.meal_index(city))}'
-            f'<div class="food-city-grid" data-film>{"".join(cards)}</div></section>'
+            '</section>'
             for number, (city, cards) in enumerate(menus.items(), 1)
         )
 
     @staticmethod
+    def turn_controls(track, label, total):
+        return (
+            '<div class="folio-turn js-only" role="group" aria-label="浏览顺序">'
+            f'<button class="round-action" type="button" data-folio-step="-1" aria-controls="{track}" aria-label="上一{label}" disabled></button>'
+            f'<output data-folio-position aria-live="polite">1 / {total}</output>'
+            f'<button class="round-action" type="button" data-folio-step="1" aria-controls="{track}" aria-label="下一{label}"></button></div>'
+        )
+
+    def menu_book(self, city, number, cards):
+        track = f"menu-pages-{number}"
+        periods = {period for _, _, period, _ in cards}
+        filters = join(
+            f'<button type="button" data-menu-filter="{key}" aria-controls="{track}" aria-pressed="{str(key == "all").lower()}">{label}</button>'
+            for key, label in (("all", "全部"), ("lunch", "午饭"), ("dinner", "晚饭"),
+                               ("wanted", '想吃 <span data-menu-count>0</span>'))
+            if key in periods or key in ("all", "wanted")
+        )
+        choices = join(
+            f'<li><button type="button" data-menu-choice="{key}" data-meal-period="{period}" '
+            f'aria-controls="food-{key}" aria-pressed="false">{quoted(dish)}</button></li>'
+            for key, dish, period, _ in cards
+        )
+        return (
+            f'<div class="menu-book" data-menu-book>'
+            f'<div class="menu-toolbar js-only"><div class="menu-filters" role="group" aria-label="{city}菜品筛选">{filters}</div>'
+            f'{self.turn_controls(track, "道菜", len(cards))}</div>'
+            f'<ol class="menu-choices js-only" aria-label="{city}菜名">{choices}</ol>'
+            f'<div class="food-city-grid" id="{track}" data-film aria-label="{city}菜图">{join(card for _, _, _, card in cards)}</div>'
+            '<p class="menu-empty" data-menu-empty hidden>还没有选菜'
+            '<button type="button" class="text-action" data-menu-show-all>浏览全部菜品</button></p></div>'
+        )
+
+    @staticmethod
     def meal_guides(guides, dishes, segments):
-        return '<details class="meal-plan" open><summary class="phone-only">按天找餐 · 五六人配餐</summary>' + segments + '<div class="meal-guides">' + join(
+        return '<details class="meal-plan"><summary>按天找餐 · 五六人配餐</summary>' + segments + '<div class="meal-guides">' + join(
             f'<section><p class="meal-area">{quoted(area)}</p><h4>{quoted(title)}</h4>{paragraph(detail)}'
             f'<div class="meal-links">{join(link("#dish-" + key, dishes[key]) for key in dish_keys)}</div></section>'
             for title, area, detail, dish_keys in guides
@@ -740,7 +781,7 @@ class FieldGuide:
                 f'{paragraph(city["summary"])}<div class="city-gallery-links">{self.day_link(start, "看这一段的行程")}'
                 f'<a class="text-action" href="{place_url(hotel)}">'
                 f'{variant(f"住{area} {nights} 晚", f"住{area} {nights + (start == 4)} 晚")}</a></div>'
-                f'<nav class="city-areas phone-only" aria-label="{name}可游览片区">{areas}</nav></div>'
+                f'<nav class="city-areas" aria-label="{name}可游览片区">{areas}</nav></div>'
                 f'</header>{groups}</article>'
             )
         return f'<nav class="section-landings" data-section-index aria-label="跳至城市地点">{join(landings)}</nav>{join(sections)}'
@@ -765,26 +806,48 @@ class FieldGuide:
         return f'sights-day-{group["day"]}' if group.get("day") else "sights-extra-day"
 
     def sight_group(self, group):
+        day = group.get("day")
+        group_id = self.sight_group_id(group)
+        track = f"{group_id}-frames"
+        lead = SIGHT_LEADS[day]
+        sights = sorted(group["sights"], key=lambda row: row[0] != lead)
         items = []
-        for place_id, role, time, detail in group["sights"]:
+        for place_id, role, time, detail in sights:
             place = self.places[place_id]
             count = len(self.place_media[place_id])
-            picture = f'<span class="sight-picture">{self.sight_image(place_id, 0)}<span>{count} 幅</span></span>' if not self.lite else ""
+            featured = place_id == lead
+            picture = (
+                f'<span class="sight-picture">{self.sight_image(place_id, 0, lead=featured and bool(self.downloads))}'
+                f'<span>{count} 幅</span></span>' if not self.lite else ""
+            )
             items.append(
-                f'<li id="view-{place_id}" data-sight="{place_id}"><a class="sight-card" href="{place_url(place_id)}">'
+                f'<li id="view-{place_id}" data-sight="{place_id}"{" data-sight-lead" if featured else ""}>'
+                f'<a class="sight-card" href="{place_url(place_id)}">'
                 f'{picture}'
                 f'<span class="sight-card-title"><strong>{quoted(place["name"])}</strong><i aria-hidden="true">↗</i></span>'
                 f'<span class="sight-use">{quoted(role)} · {quoted(time)}</span>'
                 f'<span class="sight-line">{quoted(detail)}</span></a></li>'
             )
-        day = group.get("day")
+        directory, controls = "", ""
+        if not self.lite:
+            index = join(
+                f'<li><a href="{place_url(key)}"><strong>{quoted(self.places[key]["name"])}</strong>'
+                f'<small>{quoted(role)} · {quoted(time)}</small><span aria-hidden="true">↗</span></a></li>'
+                for key, role, time, _ in group["sights"]
+            )
+            directory = (f'<details class="sight-index sheet"><summary>片区目录 <span>{len(items)} 处</span></summary>'
+                         f'<ul>{index}</ul></details>')
+            controls = self.turn_controls(track, "处景点", len(items))
         route = self.day_reference(day) if day else link("#extra-day", "看九天版走法")
         classes = "sight-group extra-sights" if group.get("extra_day") else "sight-group"
         backdrop = DAY_ART[day - 1][0] if day else "weihai"
         return (
-            f'<section class="{classes}" id="{self.sight_group_id(group)}" data-scenery="{backdrop}"><header><div>'
-            f'<h4>{quoted(group["title"])}</h4>{paragraph(group["caption"])}</div>{route}</header>'
-            f'<ul class="sight-grid">{join(items)}</ul></section>'
+            f'<section class="{classes}" id="{group_id}" data-scenery="{backdrop}"'
+            f'{" data-sight-browser" if not self.lite else ""} aria-labelledby="{group_id}-title">'
+            f'<header><div><h4 id="{group_id}-title">{quoted(group["title"])}</h4>{paragraph(group["caption"])}</div></header>'
+            f'<div class="sight-toolbar">{route}{controls}</div>'
+            f'<ul class="sight-grid" id="{track}" aria-labelledby="{group_id}-title">{join(items)}</ul>'
+            f'{directory}</section>'
         )
 
     def place_routes(self):
@@ -1139,7 +1202,7 @@ class FieldGuide:
             for name in ("style.css", "atlas.css", "gallery.css", "directory.css", "steps.css", "phone.css")
         )
         script = "\n".join(
-            (self.folder / name).read_text(encoding="utf-8") for name in ("app.js", "atlas.js")
+            (self.folder / name).read_text(encoding="utf-8") for name in ("browse.js", "app.js", "atlas.js")
         )
         if "</style" in styles.lower() or "</script" in script.lower():
             raise ValueError("内嵌样式与脚本应为完整源文件")
