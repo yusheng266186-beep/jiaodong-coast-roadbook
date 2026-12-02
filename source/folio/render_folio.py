@@ -6,7 +6,7 @@ import json
 from pathlib import PurePosixPath
 import re
 from string import Template
-from urllib.parse import urlencode
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from model import event_time, group_day_items, item_start, return_plan_values
 from render import clock_face, external_links, item_clocks, json_for_script, paragraph, quoted
@@ -159,6 +159,8 @@ FOOD_EVIDENCE = {
 }
 CHURCH_REFERENCE = "https://www.qingdao.gov.cn/yfqd/qdwl/cjfw/wyqtsjd/202009/t20200910_521996.shtml"
 KINDS = {"sight": "景点", "stay": "住宿", "food": "美食", "transport": "交通", "other": "其他"}
+AMAP_HOST = "uri.amap.com"
+AMAP_SOURCE = "jiaodong-roadbook"
 
 
 def join(values):
@@ -184,6 +186,34 @@ def link(href, label, classes="text-action", flags=""):
 
 def citation(href, label, classes="source-link"):
     return link(href, label, classes, ' target="_blank" rel="noopener noreferrer"')
+
+
+def amap_url(path, /, **params):
+    query = urlencode({**params, "src": AMAP_SOURCE, "callnative": "1"})
+    return f"https://{AMAP_HOST}/{path}?{query}"
+
+
+def amap_destination(href):
+    url = urlsplit(href)
+    if url.scheme != "https" or url.username or url.password:
+        return None
+    path = url.path.strip("/")
+    if url.hostname == AMAP_HOST and path in ("search", "marker", "poidetail", "navigation"):
+        params = dict(parse_qsl(url.query))
+        return amap_url(path, **params)
+    if url.hostname in ("www.amap.com", "ditu.amap.com"):
+        poi = re.fullmatch(r"place/([A-Z0-9]+)", path)
+        if poi:
+            return amap_url("marker", poiid=poi[1])
+    return None
+
+
+def amap_link(href, key, name, address="", label="高德地图", classes="text-action"):
+    flags = (
+        f' target="_blank" rel="noopener noreferrer" data-amap="{quoted(key)}"'
+        f' data-amap-name="{quoted(name)}" data-amap-address="{quoted(address)}"'
+    )
+    return link(href, label, classes, flags)
 
 
 def variant(eight, nine):
@@ -226,7 +256,21 @@ class FieldGuide:
         self.route = spec["routes"][0]
         self.key = self.route["id"]
         self.days = self.route["days"]
-        self.places = {place["id"]: place for place in spec["places"]}
+        self.places = {}
+        for place in spec["places"]:
+            place = dict(place)
+            map_links, references = [], []
+            for entry in place.get("links", []):
+                if (target := amap_destination(entry["url"])):
+                    map_links.append(target)
+                else:
+                    references.append(entry)
+            if not map_links:
+                city = place["area"].split(" · ", 1)[0]
+                keyword = "刘公岛旅游码头" if place["id"] == "liugong-pier" else place["name"]
+                map_links = [amap_url("search", keyword=keyword, city=city)]
+            place["links"] = [{"label": "高德地图", "url": url} for url in map_links] + references
+            self.places[place["id"]] = place
         self.sources = {source["id"]: source for source in spec["sources"]}
         self.activities = {item["id"]: (day, item) for day in self.days for item in day["items"]}
         self.day_numbers = {item["id"]: idx for idx, day in enumerate(self.days, 1) for item in day["items"]}
@@ -637,15 +681,23 @@ class FieldGuide:
         place = self.places.get(venue.get("place"), {})
         name = venue.get("name") or place["name"]
         address = venue.get("address") or place["address"]
-        navigation = venue.get("map")
+        navigation = amap_destination(venue.get("map") or "")
+        map_name = name
+        inside = venue.get("place") in ("tfu", "ynt", "liugong-pier")
         if not navigation and place:
             navigation = place["links"][0]["url"]
-        if not navigation:
-            query = urlencode({"keyword": name, "city": venue["city"], "src": "jiaodong-roadbook", "callnative": 0})
-            navigation = "https://uri.amap.com/search?" + query
-        map_label = "看所在位置" if venue.get("place") in ("tfu", "ynt", "liugong-pier") else "地图查店"
+            map_name = place["name"]
         source = citation(venue["source"], "门店资料")
-        actions = citation(navigation, map_label, "text-action") + source
+        source_url = urlsplit(venue["source"])
+        source_query = dict(parse_qsl(source_url.query)).get("query") if (
+            source_url.hostname == "ditu.amap.com" and source_url.path == "/search"
+        ) else None
+        if not navigation:
+            navigation = amap_url("search", keyword=source_query or name, city=venue["city"])
+            if source_query:
+                source = ""
+        map_label = "高德查所在位置" if inside else "高德查店"
+        actions = amap_link(navigation, f"venue-{key}", map_name, address, map_label) + source
         return f'<li><strong>{quoted(name)}</strong>{paragraph(address, "meal-address")}<div class="food-actions">{actions}</div></li>'
 
     def meal_hint(self, item_id):
@@ -701,8 +753,8 @@ class FieldGuide:
                 where = link(place_url(place), "查附近用餐" if place in MEAL_AREAS else "查用餐地点")
             else:
                 nearby = "蒸汽海鲜" if art == "pl-steam" else "鲁菜馆"
-                query = urlencode({"keyword": f"蓬莱{nearby}", "city": "烟台", "src": "jiaodong-roadbook", "callnative": 0})
-                where = citation(f"https://uri.amap.com/search?{query}", f"查蓬莱城区{nearby}", "text-action")
+                where = amap_link(amap_url("search", keyword=f"蓬莱{nearby}", city="烟台"),
+                                  f"food-{art}", f"蓬莱城区{nearby}", label=f"查蓬莱城区{nearby}")
             card = (
                 f'<article class="food-card" id="food-{art}" data-menu-page="{art}">'
                 f'{self.image(art, caption_name=False) if not self.lite or art in FOOD_LEADS else ""}'
@@ -923,7 +975,12 @@ class FieldGuide:
             f'<button class="chip js-only" type="button" data-copy="{quoted(address)}">'
             '<span data-copy-label>复制地址</span></button>'
         ) if address else ""
-        maps = external_links(place.get("links", []))
+        maps = join(
+            amap_link(entry["url"], f"place-{place['id']}" + (f"-{index}" if index else ""),
+                      place["name"], address, classes="text-action")
+            if urlsplit(entry["url"]).hostname == AMAP_HOST else external_links([entry])
+            for index, entry in enumerate(place["links"])
+        )
         return f'<div class="actions address-actions">{maps}{copy}</div>' if maps or copy else ""
 
     def place(self, place, region):
@@ -1223,6 +1280,7 @@ class FieldGuide:
 
     def render(self):
         snapshot = deepcopy(self.spec)
+        snapshot["places"] = list(self.places.values())
         snapshot["trip"].pop("cover", None)
         snapshot["trip"].pop("scenes", None)
         for day in snapshot["routes"][0]["days"]:
@@ -1244,10 +1302,10 @@ class FieldGuide:
             f':root{{--motifs:url("{texture}");--ornaments:url("{ornaments}")}}\n'
         ) + "\n".join(
             (self.folder / name).read_text(encoding="utf-8")
-            for name in ("style.css", "atlas.css", "gallery.css", "directory.css", "steps.css", "phone.css", "controls.css")
+            for name in ("style.css", "atlas.css", "gallery.css", "directory.css", "steps.css", "phone.css", "controls.css", "amap.css")
         )
         script = "\n".join(
-            (self.folder / name).read_text(encoding="utf-8") for name in ("browse.js", "controls.js", "app.js", "atlas.js")
+            (self.folder / name).read_text(encoding="utf-8") for name in ("browse.js", "controls.js", "app.js", "atlas.js", "amap.js")
         )
         if "</style" in styles.lower() or "</script" in script.lower():
             raise ValueError("内嵌样式与脚本应为完整源文件")

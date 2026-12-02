@@ -1,0 +1,47 @@
+.amap-viewer {
+  inline-size: min(28rem,calc(100% - var(--gutter) * 2));
+  max-block-size: 88dvh;
+  padding: 0;
+  border: 0;
+  border-radius: .83rem;
+  background: var(--surface-dialog);
+  backdrop-filter: var(--readable-blur);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+.amap-viewer::backdrop { background: var(--surface-scrim); }
+:root:has(.amap-viewer[open]) { overflow: hidden; }
+.amap-viewer .place-viewer-head { justify-content: start; padding: .43rem 1rem; }
+.amap-viewer .place-viewer-head .motif { inline-size: 1.92rem; block-size: 1.92rem; }
+.amap-viewer .place-viewer-head h2 { font-size: 1.13rem; line-height: 1.4; }
+.amap-viewer .place-viewer-head form { margin-inline-start: auto; }
+.amap-content { padding: .77rem 1rem calc(.94rem + env(safe-area-inset-bottom,0px)); }
+.amap-destination { font-size: clamp(1.18rem,4.9vw,1.6rem); font-weight: 575; line-height: 1.44; overflow-wrap: anywhere; }
+.amap-address { margin-block-start: .31rem; color: var(--muted); font-size: .87rem; line-height: 1.58; overflow-wrap: anywhere; }
+.amap-browser-note {
+  margin-block-start: .63rem;
+  padding: .43rem .62rem;
+  border-inline-start: 2px solid #b18467;
+  background: var(--surface-sand);
+  color: var(--clay-dark);
+  font-size: .87rem;
+  line-height: 1.67;
+}
+.amap-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .17rem .83rem; margin-block: .6rem .18rem; }
+.amap-actions .button { font-size: .87rem; }
+.amap-actions .button::after { inline-size: 1.34rem; block-size: 1.34rem; font-size: .73rem; }
+.amap-actions .chip { padding-inline: .58rem; border-radius: 1.5rem; background: var(--surface-sage); }
+.amap-actions .text-action { color: var(--pine); }
+.amap-actions .text-action:is(:hover,:focus-visible) { color: var(--clay-dark); }
+.amap-status:not(:empty) { margin-block-start: .36rem; color: var(--muted); font-size: .82rem; }
+@media screen and (max-width: 640px) {
+  .amap-viewer { inline-size: 100%; max-inline-size: 100%; margin: auto auto 0; border-radius: .83rem .83rem 0 0; }
+  .amap-viewer .place-viewer-head,.amap-content { padding-inline: var(--gutter); }
+  .amap-actions { column-gap: .59rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .amap-viewer[open] { animation: dialog-arrival 180ms var(--ease) both; }
+}
+@media print {
+  .amap-viewer { display: none !important; }
+}

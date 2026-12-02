@@ -301,6 +301,25 @@
     </header>
     <textarea class="field-value share-text" readonly rows="7" aria-label="时刻、地点和地图链接"></textarea>
   </dialog>
+  <dialog class="amap-viewer" id="amap-viewer" aria-labelledby="amap-title" aria-describedby="amap-destination">
+    <header class="place-viewer-head">
+      <span class="motif motif-places" aria-hidden="true"></span>
+      <h2 id="amap-title">高德地图</h2>
+      <form method="dialog"><button type="submit" class="round-action viewer-close" aria-label="关闭地图选择"></button></form>
+    </header>
+    <div class="amap-content">
+      <p class="amap-destination" id="amap-destination"></p>
+      <p class="amap-address" id="amap-address" hidden></p>
+      <p class="amap-browser-note" id="amap-browser-note" hidden>点微信右上角「···」，选择「在浏览器打开」，再点「在高德 App 打开」。</p>
+      <div class="amap-actions">
+        <a class="button primary" id="amap-open" rel="noopener noreferrer" hidden>在高德 App 打开</a>
+        <a class="text-action" id="amap-web" target="_blank" rel="noopener noreferrer">高德网页版</a>
+        <button type="button" class="chip" id="amap-copy">复制地图链接</button>
+      </div>
+      <input type="text" class="field-value" id="amap-link" readonly hidden aria-label="地图链接，可长按复制">
+      <p class="amap-status" id="amap-status" role="status" aria-live="polite"></p>
+    </div>
+  </dialog>
   <script type="application/json" id="itinerary-data">$data</script>
   <script type="application/json" id="place-media-data">$place_media</script>
   <script type="application/json" id="coast-data">$coast</script>
