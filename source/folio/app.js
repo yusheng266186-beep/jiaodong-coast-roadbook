@@ -491,7 +491,8 @@
   function trackReading() {
     readingFrame = 0;
     const mastBottom = mast.getBoundingClientRect().bottom;
-    root.classList.toggle("phone-cover", phoneLayout.matches && cover.getBoundingClientRect().bottom > innerHeight * .72);
+    const coverBottom = cover.getBoundingClientRect().bottom;
+    root.classList.toggle("phone-cover", phoneLayout.matches && coverBottom > innerHeight * .72);
     if (placeViewer.open) return;
     const line = mastBottom + 28;
     let section = "home";
@@ -506,7 +507,8 @@
       }
     }
     if (section === "home") {
-      coastScenery(null);
+      const art = coverBottom < innerHeight - 1 ? views.get(section).dataset.scenery : null;
+      coastScenery(art, () => artImages.get(art)?.src);
       return;
     }
     const index = sectionIndexes.get(section);

@@ -186,6 +186,7 @@ main [id] { scroll-margin-block-start: calc(var(--mast-height) + 19px); }
 }
 .nav a:is([aria-current],:hover) { color: var(--clay-dark); font-weight: 660; }
 
+.cover { background: var(--surface); }
 .cover-spread {
   position: relative;
   display: grid;
@@ -276,12 +277,21 @@ main [id] { scroll-margin-block-start: calc(var(--mast-height) + 19px); }
 }
 .button.primary:hover { background: color-mix(in srgb,#365f4e 91%,transparent); }
 .cover .button.primary {
-  color: #203c30;
-  background: color-mix(in srgb,#f6d9a9 94%,transparent);
-  font: 680 clamp(1.06rem,1.53vw,1.3rem)/1.36 var(--display);
+  padding-inline: 0;
+  gap: .28rem;
+  color: #f7deb0;
+  background: none;
+  font: 560 clamp(.82rem,1.09vw,.97rem)/1.36 var(--reading);
 }
-.cover .button.primary::after { color: #fff1d2; background: #284c3c; }
-.cover .button.primary:hover { background: color-mix(in srgb,#ffebc1 95%,transparent); }
+.cover .button.primary::after {
+  inline-size: 1em;
+  block-size: auto;
+  color: currentColor;
+  background: none;
+  font-size: .9em;
+  font-weight: 500;
+}
+.cover .button.primary:is(:hover,:focus-visible) { color: #fff2d7; }
 .cover-link { color: #e5ecdf; font-size: .88rem; }
 .cover-link:hover { color: #fff3d6; }
 .text-action::after,.cover-link::after,.chapter-hotel::after,.jump-link::after {

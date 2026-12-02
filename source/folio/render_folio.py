@@ -362,8 +362,8 @@ class FieldGuide:
     def stops(self):
         return join(
             f'<a href="#{self.day_id(first)}"><strong>{name}</strong>'
-            f'<span class="trip-meta">{self.city_dates(first, last)}'
-            f'{variant(f"{area} · {nights} 晚", f"{area} · {nights + (first == 4)} 晚")}</span>'
+            f'<span class="trip-meta"><span>{self.city_dates(first, last)}</span> '
+            f'<span>{variant(f"{area} · {nights} 晚", f"{area} · {nights + (first == 4)} 晚")}</span></span>'
             f'<span class="trip-stop-note">{quoted(note)}</span></a>'
             for (name, area, nights, first, last, _, _), note in zip(CITIES, STAY_NOTES)
         )
