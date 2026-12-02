@@ -54,14 +54,20 @@ def build(output, web=False):
     spec = load_spec(SOURCE / "itinerary.json")
     art = json.loads((folder / "art.json").read_text(encoding="utf-8"))
     coastline = json.loads((folder / "shoreline.json").read_text(encoding="utf-8"))
-    document = FieldGuide(spec, art, coastline["rings"], folder).render()
+    inputs = (spec, art, coastline["rings"], folder)
+    document = FieldGuide(*inputs).render()
+    lightweight = FieldGuide(*inputs, lite=True).render()
     PageCheck().check(document)
+    PageCheck().check(lightweight)
     output.mkdir(parents=True, exist_ok=True)
+    lite = output / "offline-lite.html"
+    lite.write_text(lightweight, encoding="utf-8")
     if web:
         offline = output / "offline.html"
         offline.write_text(document, encoding="utf-8")
         document = FieldGuide(
-            spec, art, coastline["rings"], folder, asset_url=web_asset_writer(output), offline_href=offline.name
+            *inputs, asset_url=web_asset_writer(output),
+            downloads=((lite.name, lite.stat().st_size), (offline.name, offline.stat().st_size)),
         ).render()
     article = output / "index.html"
     article.write_text(document, encoding="utf-8")
@@ -71,7 +77,7 @@ def build(output, web=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--web", action="store_true", help="publish cacheable images and an offline download")
+    parser.add_argument("--web", action="store_true", help="publish cacheable images and both offline editions")
     args = parser.parse_args()
     output = args.output or PROJECT / ("_site" if args.web else "dist")
     print(build(output.resolve(), web=args.web))

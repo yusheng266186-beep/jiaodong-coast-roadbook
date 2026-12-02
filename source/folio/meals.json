@@ -1,0 +1,182 @@
+{
+  "checked_on": "2026-12-02",
+  "venues": {
+    "tfu-wonton": {
+      "name": "龙抄手（成都天府机场 T2）", "address": "T2 出发大厅 L5 安检外餐饮区",
+      "place": "tfu", "source": "https://www.spdbccc.com.cn/miniSite/2284/40f49af/chengdu2.shtml"
+    },
+    "meidaer": {
+      "name": "美达尔烧烤海鲜家常菜（中山路店）", "address": "青岛中山路 125 号",
+      "map": "https://www.amap.com/place/B021407P22", "source": "https://gs.ctrip.com/html5/you/foods/Qingdao5/66464.html"
+    },
+    "chuange-oldtown": {
+      "place": "qd-fish-dumplings", "source": "https://epaper.guanhai.com.cn/conpaper/qdrb/resfile/2025-07-07/03/qdrb2025070703.pdf#page=1"
+    },
+    "chunhe": {
+      "place": "chunhe", "address": "青岛中山路 146 号", "source": "https://www.guanhai.com.cn/p/391484.html"
+    },
+    "wang-potstickers": {
+      "name": "王家灌汤锅贴（台东店）", "address": "青岛台东商圈，跟随门店地图确认入口",
+      "city": "青岛", "source": "https://gs.ctrip.com/html5/you/foods/fooddetail/5/11952061.html"
+    },
+    "chuange-mixc": {
+      "name": "船歌·鱼水饺青岛菜（万象城店）", "address": "青岛市南区山东路华润万象城 B1",
+      "map": "https://www.amap.com/place/B0FFHMLZHV", "source": "https://www.inqingdao.com/zh/explore/shopping/qingdao-mixc"
+    },
+    "xianhua": {
+      "name": "贤花饭店（韩乐坊）", "address": "威海韩乐坊东街 24–106",
+      "map": "https://www.amap.com/place/B0FFKR7J78", "source": "https://travelnews.qunar.com/ugc/weihai-hanlefang-50-yuan"
+    },
+    "charcoal": {
+      "name": "炭火之恋韩式烤肉·鳗鱼（韩乐坊二店）", "address": "威海乐天世纪城四期南区 U110–111",
+      "city": "威海", "source": "https://ditu.amap.com/search?query=%E7%82%AD%E7%81%AB%E4%B9%8B%E6%81%8B%E9%9F%A9%E5%BC%8F%E7%83%A4%E8%82%89%20%E9%9F%A9%E4%B9%90%E5%9D%8A%E4%BA%8C%E5%BA%97"
+    },
+    "island-meal": {
+      "name": "海岛滋味（刘公岛）", "address": "刘公岛岛内，按景区当天餐饮指引找店",
+      "place": "liugong-pier", "source": "https://scjgj.weihai.gov.cn/art/2025/3/27/art_60265_5377485.html"
+    },
+    "hantangchun": {
+      "name": "汉唐春·中国堡（刘公岛）", "address": "刘公岛岛内，向现场服务点问入口",
+      "place": "liugong-pier", "source": "https://www.liugongdao.com.cn/index.php?a=show&catid=10&id=6177&m=wap&siteid=1&typeid=3"
+    },
+    "changfeng": {
+      "name": "长峰邻里农贸海鲜市场 · 加工区", "place": "changfeng",
+      "source": "https://www.weihai.gov.cn/art/2026/4/29/art_60619_6323606.html"
+    },
+    "xiaotan": {
+      "name": "笑谈小街·韩国料理（威高广场）", "address": "威海环翠区新威路 17 号，威高广场 17-3#-2",
+      "city": "威海", "source": "https://creditcard.cmbc.com.cn/tyglweb/statics/tyglweb/home/cn/active/wap/wonderful/active/mspayesWAP/pdfs/weihaiweigao.pdf#page=1"
+    },
+    "fulaiqi": {
+      "name": "福来齐（朝阳街店）", "address": "烟台芝罘区朝阳街 98–2 号",
+      "map": "https://www.amap.com/place/B021705NUM", "source": "https://www.shm.com.cn/szb/ytrb/paper/pc/attachment/202304/13/2f4b90f5-0245-4651-910c-333d4aadcdd3.pdf#page=1"
+    },
+    "benjia": {
+      "place": "benjia", "source": "https://www.yantai.gov.cn/art/2023/7/20/art_45942_3170421.html"
+    },
+    "yantai-fanguan": {
+      "name": "烟台饭馆·经典老鲁菜（所城里店）", "address": "烟台芝罘区所城里大街，按同名门店定位",
+      "city": "烟台", "source": "https://us.trip.com/restaurant/china/yantai/detail/restaurant-121258916/"
+    },
+    "jianxing": {
+      "place": "noodles", "address": "烟台蓬莱区南关路 185–1 号，玛利亚医院东邻",
+      "map": "https://www.amap.com/place/B0FFGYONVH", "source": "https://whlyj.yantai.gov.cn/col/col42217/art/2026/art_916316bb34f641b79276120054e38dd9.html"
+    },
+    "yu-matou": {
+      "name": "渔码头食府（蓬莱登州路店）", "address": "烟台蓬莱区登州路广电中心对面",
+      "city": "烟台", "source": "https://gs.ctrip.com/html5/you/foods/fooddetail/168/5463277.html"
+    },
+    "baina": {
+      "place": "baina", "source": "https://www.yantai.gov.cn/col/col43277/art/2026/art_58cb219fc12649f6a9db696fc8b88e9b.html"
+    },
+    "ynt-noodles": {
+      "name": "权氏福山大面（烟台机场 T2）", "address": "T2 出发层近 1 号门中式浮岛，安检外",
+      "place": "ynt", "source": "https://www.ytairport.com.cn/index/Restaurant/index.html?cate=56&page=2"
+    }
+  },
+  "stops": {
+    "d1-airport": {
+      "city": "青岛", "period": "午饭", "title": "天府机场，先办乘机手续",
+      "approach": "从 T2 出发大厅同层过去。先核票面航站楼和登机时限，手续办完仍有余量再选安检外。已进安检就按登机口就近买。",
+      "order": "五六人各点一份抄手或面，赶登机就选能带走的熟食和水。", "budget": "35–75 元／人",
+      "venues": ["tfu-wonton"], "dishes": []
+    },
+    "d1-dinner": {
+      "city": "青岛", "period": "晚饭", "title": "中山路入住后的第一餐",
+      "approach": "从中山路酒店沿街步行，给走路和找门头留 10–20 分钟。到得晚先在酒店查是否还能点餐。",
+      "order": "多人先点蛤蜊、烤串、清炒时蔬与主食。想早点休息就各要一份鱼水饺。", "budget": "60–110 元／人",
+      "venues": ["meidaer", "chuange-oldtown"], "dishes": ["spicy-clams", "dumpling"]
+    },
+    "d2-lunch": {
+      "city": "青岛", "period": "午饭", "title": "教堂广场逛完，在中山路吃鲁菜",
+      "approach": "从教堂广场下坡回中山路，春和楼留约 10 分钟步行。去大鲍岛裕兴里时多留一段穿街时间。",
+      "order": "想坐一桌就点香酥鸡、蒸饺、一份海鲜和青菜。赶下午行程可各点鱼水饺。先问五六人桌位。", "budget": "60–120 元／人",
+      "venues": ["chunhe", "chuange-oldtown"], "dishes": ["chicken", "dumpling", "sea-jelly"]
+    },
+    "d2-dinner": {
+      "city": "青岛", "period": "晚饭", "title": "从琴屿路回老城，再坐下吃海鲜",
+      "approach": "琴屿路收尾后回中山路，给车程和临时交通管控留 20–35 分钟。累了就先回酒店放东西再出门。",
+      "order": "六人先点一盘辣炒蛤蜊、两样烤物和青菜，主食按量加。问清现点海鲜的计价单位。", "budget": "65–120 元／人",
+      "venues": ["meidaer", "chuange-oldtown"], "dishes": ["spicy-clams", "crispy-pork"]
+    },
+    "d3-lunch": {
+      "city": "青岛", "period": "午饭", "title": "台东锅贴，逛完青啤就近解决",
+      "approach": "从登州路啤酒博物馆往台东方向。给过街和步行留 15–25 分钟。当天改去台柳路参观时，午饭就跟着转到台柳路。",
+      "order": "先点两种锅贴分尝，再按人数补热汤和主食。小店桌位少，六人可两桌或打包，午市先确认。", "budget": "30–65 元／人",
+      "venues": ["wang-potstickers"], "dishes": ["potstickers"]
+    },
+    "d3-dinner": {
+      "city": "青岛", "period": "晚饭", "title": "浮山湾之后，万象城找有座的晚饭",
+      "approach": "万象城靠五四广场一侧。若走到了奥帆中心内侧，给回五四广场和进商场留 20–35 分钟。",
+      "order": "先问炸蛎黄当天是否供应。鱼水饺各点一份，再分一盘时蔬和一份热海鲜。", "budget": "65–125 元／人",
+      "venues": ["chuange-mixc"], "dishes": ["fried-oysters", "dumpling"]
+    },
+    "d4-checkin": {
+      "city": "威海", "period": "午饭", "title": "韩乐坊放完箱，吃完再去海边",
+      "approach": "从韩乐坊北街酒店步行去东街，给找入口留约 10 分钟。到站晚就留在酒店这侧吃。",
+      "order": "适合先选五六份汤饭、拌饭或面食。先确认午市能坐齐，来不及等位就就近找同类简餐。", "budget": "35–70 元／人",
+      "venues": ["xianhua"], "dishes": ["bibimbap"]
+    },
+    "d4-dinner": {
+      "city": "威海", "period": "晚饭", "title": "韩乐坊坐一桌，再逛夜市",
+      "approach": "从悦海公园回韩乐坊，车辆按实际入口分两组，车程和下车找店预留 15–30 分钟。",
+      "order": "同桌可以先安排汤饭、石锅饭或烤肉套餐，酱料分放。夜市的甜辣炸鸡、鱼饼串各买一小份分尝。", "budget": "60–120 元／人",
+      "venues": ["xianhua", "charcoal"], "dishes": ["bibimbap", "yangnyeom", "fishcake-skewer", "tteokbokki"]
+    },
+    "d5-lunch": {
+      "city": "威海", "period": "午饭", "title": "刘公岛岛内，留半小时吃简餐",
+      "approach": "看完甲午馆和海军公所沿景区指引找餐饮点，给走路与点餐留 10–20 分钟。优先靠当天返航动线。",
+      "order": "一人一份快餐或汉堡，提前备一点方便携带的干粮。当天餐点未开或排队过长就先吃备用餐。", "budget": "35–75 元／人",
+      "venues": ["island-meal", "hantangchun"], "dishes": []
+    },
+    "d5-dinner": {
+      "city": "威海", "period": "晚饭", "title": "长峰邻里买鲜货，定好加工再下单",
+      "approach": "从刘公岛大陆客运中心去长峰邻里，预留 25–40 分钟车程和汇合。进市场先问当日加工区营业情况。",
+      "order": "五六人先选两种贝类、一份虾或鱼，再补主食和青菜。先问鲜货单价、斤重、加工费和空桌，再分别付款。", "budget": "80–150 元／人",
+      "venues": ["changfeng"], "dishes": ["seafood", "garlic-oyster", "fish-pot"]
+    },
+    "extra-lunch": {
+      "city": "威海", "period": "午饭", "title": "从合庆湾回环翠，威高广场歇脚",
+      "approach": "从海源公园或半月湾到新威路，给打车与集合留 20–35 分钟，之后再转经区。",
+      "order": "汤饭、拌饭配一份共享小菜。出发前核对店铺开放和午市。需要休息时可在同一商场选简餐。", "budget": "40–85 元／人",
+      "venues": ["xiaotan"], "dishes": ["bibimbap"]
+    },
+    "extra-dinner": {
+      "city": "威海", "period": "晚饭", "title": "回韩乐坊，按体力选汤饭或烤肉",
+      "approach": "从经区酒店步行去店，给找门头留 10–15 分钟。若在海上公园，先发统一下车点。",
+      "order": "白天走得多就点汤饭和两样小菜。想慢慢坐再选烤肉，两桌用同一个会合点。", "budget": "55–110 元／人",
+      "venues": ["xianhua", "charcoal"], "dishes": ["yangnyeom", "fishcake-skewer"]
+    },
+    "d6-checkin": {
+      "city": "烟台", "period": "午饭", "title": "芝罘酒店寄存后，在老城吃午饭",
+      "approach": "从朝阳街酒店沿街走向所城里一侧，预留 10–20 分钟。跨城到晚可就近吃一碗面，保住烟台山的参观时间。",
+      "order": "在福来齐先问快上的主食和清淡热菜，五六人点两三样共享。想吃福山大面或海菜包可去老城面食铺另找，按当日供应。", "budget": "45–95 元／人",
+      "venues": ["fulaiqi"], "dishes": ["fushan-noodles", "seaweed-bun"]
+    },
+    "d6-dinner": {
+      "city": "烟台", "period": "晚饭", "title": "所城里天黑后吃海肠捞饭",
+      "approach": "两家都在所城里。从北门里街或所城里大街的停留点出发，给走路和找门头留约 10 分钟。",
+      "order": "一份海肠捞饭、一份焖子先分尝，再点鲅鱼水饺、时蔬或一份清蒸鱼。大桌及海鲜预算先进店问好。", "budget": "85–150 元／人",
+      "venues": ["benjia", "yantai-fanguan"], "dishes": ["sea-rice", "menzi", "flower-buns"]
+    },
+    "d7-lunch": {
+      "city": "烟台", "period": "午饭", "title": "蓬莱阁出园，先确认小面还有没有",
+      "approach": "从振扬门出园，再按司机约定的位置上车去南关路或登州路。给出园、短驳和集合留 20–35 分钟。",
+      "order": "建兴先核 12:45 附近仍营业且鱼卤未售完，再点五六碗小面。遇到早收摊直接切到渔码头，点鲅鱼水饺与一盘时鲜，守住下午回城集合。",
+      "budget": "小面 25–50 元／人 · 海鲜正餐 65–135 元／人",
+      "venues": ["jianxing", "yu-matou"], "dishes": ["noodle", "pl-steam", "eight-immortals"]
+    },
+    "d7-dinner": {
+      "city": "烟台", "period": "晚饭", "title": "回芝罘后在朝阳街吃最后一顿",
+      "approach": "回烟台酒店后沿朝阳街步行。百纳与酒店在同一段街，选择福来齐时再往所城里方向走一段。",
+      "order": "先约五六人桌，点一份海肠或鱼、一份焖子和时蔬，主食分点。晚到就近吃完，留时间对次日票面和车牌。", "budget": "90–160 元／人",
+      "venues": ["baina", "fulaiqi"], "dishes": ["sea-rice", "menzi", "laiyang-pear"]
+    },
+    "d8-airport": {
+      "city": "烟台", "period": "机场简餐", "title": "烟台 T2，有余量再吃一碗大面",
+      "approach": "先按票面办值机和托运。权氏福山大面在安检外，距 1 号门近。已过安检就看登机区内的候机餐饮。",
+      "order": "每人各点一份面，留足安检和走到登机口的时间。起飞太早时前一晚自备可带上飞机的简餐。", "budget": "40–80 元／人",
+      "venues": ["ynt-noodles"], "dishes": ["fushan-noodles"]
+    }
+  }
+}

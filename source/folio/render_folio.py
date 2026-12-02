@@ -4,6 +4,7 @@ from base64 import b64encode
 from copy import deepcopy
 import json
 from pathlib import PurePosixPath
+import re
 from string import Template
 from urllib.parse import urlencode
 
@@ -37,7 +38,7 @@ DAY_DECISIONS = (
     ("午饭后按雨势选走法", "d2-art", "看大学路这段"),
     ("上午先定参观地点", "d3-beer", "看开放和改线"),
     ("上车前核对火车站", "d4-train", "看去威海的车票"),
-    ("登岛前确定回船", "d5-check", "看当天船班"),
+    ("登岛前确定回船", "d5-check", "看登船与会合步骤"),
     ("午饭前把行李放好", "d6-checkin", "看芝罘落脚"),
     ("午后留足回程余量", "d7-return", "看接车和集合"),
     ("按票面重算出门时间", "d8-airport", "看送机步骤"),
@@ -80,6 +81,7 @@ BUDGET_GROUPS = (
     ("餐饮", "food", {"meals"}),
     ("门票与船票", "tickets", {"tickets"}),
     ("预备金", "buffer", {"buffer"}),
+    ("威海加住日", "extra", {"extra-weihai"}),
 )
 MAP_WINDOW = (118.46, 35.73, 123.72, 38.25)
 MAP_STOPS = (
@@ -88,6 +90,24 @@ MAP_STOPS = (
     ("yantai", "烟台", 6, "第 6、8 天", 121.39, 37.536, "below"),
     ("penglai", "蓬莱", 7, "第 7 天", 120.75, 37.814, "left"),
 )
+DAY_REFERENCE = re.compile(r"D([6-8])(?!\d)|(第\s*)([6-8])(\s*天)")
+EXTRA_KEY = "extra"
+EXTRA_COST = {"id": "extra-weihai", "label": "威海加住一晚、当天餐费与市内交通",
+              "group": "extra", "basis": "group", "amount": 1410, "amount_max": 2600}
+DAY_MEETINGS = (
+    ("d1-airport", "tfu", "到机场集合"),
+    ("d2-bridge", "zhanqiao", "栈桥岸上入口"),
+    ("d3-beer", "beer", "开馆时博物馆门口"),
+    ("d4-checkout", "qd-hotel", "青岛酒店出发"),
+    ("d5-board", "liugong-port", "大陆码头大厅"),
+    ("d6-transfer", "wh-hotel", "威海酒店出发"),
+    ("d7-car", "yt-hotel", "芝罘酒店出发"),
+    ("d8-airport", "yt-hotel", "芝罘酒店送机"),
+)
+EXTRA_STOPS = (("half-moon", "08:30"), ("haiyuan", "10:30"), ("wh-mall", "12:15"), ("sea-park", "14:30"),
+               ("hanle", "17:30"), ("wh-hotel", None))
+LITE_PLACES = {"zhanqiao", "zhongshan", "church", "may4", "xingfu", "photo-frame", "liugong-port",
+               "liugong-pier", "half-moon", "yt-hill", "penglai", "ynt"}
 DISHES = (
     ("青岛", "辣炒蛤蜊", "spicy-clams", "d2-dinner", "pichai", "中山路晚餐先点一盘辣炒蛤蜊分着尝。想吃得清淡，可请店家少放辣椒。"),
     ("威海 · 韩乐坊", "韩式甜辣炸鸡", "yangnyeom", "d4-dinner", "hanle", "在韩乐坊逛夜市，可点一份甜辣炸鸡分着吃，怕辣就选原味。"),
@@ -161,8 +181,41 @@ def citation(href, label, classes="source-link"):
     return link(href, label, classes, ' target="_blank" rel="noopener noreferrer"')
 
 
+def variant(eight, nine):
+    if eight == nine:
+        return quoted(eight)
+    return f'<span data-plan-eight="{quoted(eight)}" data-plan-nine="{quoted(nine)}">{quoted(eight)}</span>'
+
+
+def shifted_days(value):
+    def shift(match):
+        if match[1]:
+            return f"D{int(match[1]) + 1}"
+        return f"{match[2]}{int(match[3]) + 1}{match[4]}"
+    return (DAY_REFERENCE.sub(shift, value)
+            .replace("威海 D4–D5 韩乐坊", "威海 D4–D6 韩乐坊")
+            .replace("威海两晚", "威海三晚"))
+
+
+def plan_text(value):
+    return variant(value, shifted_days(value))
+
+
+def plan_paragraph(value, style="", nine=None):
+    if not value:
+        return ""
+    attrs = f' class="{style}"' if style else ""
+    return f"<p{attrs}>{plan_text(value) if nine is None else variant(value, nine)}</p>"
+
+
+def day_label(number, fmt="第 {} 天"):
+    if number == EXTRA_KEY:
+        return quoted(fmt.format(6))
+    return variant(fmt.format(number), fmt.format(number + (number >= 6)))
+
+
 class FieldGuide:
-    def __init__(self, spec, art, coastline, folder, asset_url=data_url, offline_href=None):
+    def __init__(self, spec, art, coastline, folder, asset_url=data_url, downloads=(), lite=False):
         self.spec = spec
         self.trip = spec["trip"]
         self.route = spec["routes"][0]
@@ -175,13 +228,21 @@ class FieldGuide:
         self.folder = folder
         self.art = art
         self.asset_url = asset_url
-        self.offline_href = offline_href
+        self.downloads = downloads
+        self.lite = lite
         self.embedded_art = set()
         self.coastline = coastline
         self.place_stories = json.loads((folder / "place-stories.json").read_text(encoding="utf-8"))
         self.place_media = json.loads((folder / "place-media.json").read_text(encoding="utf-8"))
         self.filmstrip = json.loads((folder / "place-filmstrip.json").read_text(encoding="utf-8"))
         self.sights = json.loads((folder / "sight-catalog.json").read_text(encoding="utf-8"))
+        meals = json.loads((folder / "meals.json").read_text(encoding="utf-8"))
+        self.meals = meals["stops"]
+        self.venues = meals["venues"]
+        self.meals_checked_on = meals["checked_on"]
+        self.dish_names = {art: title for _, title, art, *_ in DISHES}
+        self.calendar = list(enumerate(self.days, 1))
+        self.calendar.insert(5, (EXTRA_KEY, {"label": self.sights["extra_day"]["title"]}))
         if set(self.place_stories) != set(self.places) or set(self.place_media) != set(self.places):
             raise ValueError("地点简介和图集必须对应行程地点")
         catalog = [row[0] for city in self.sights["cities"] for group in city["groups"] for row in group["sights"]]
@@ -199,7 +260,7 @@ class FieldGuide:
                 raise ValueError(f"{place_id} 需要至少两张可追溯的参考图")
 
     def day_id(self, number):
-        return f"route-{self.key}--day-{number}"
+        return "extra-day" if number == EXTRA_KEY else f"route-{self.key}--day-{number}"
 
     @staticmethod
     def photo_id(number):
@@ -210,6 +271,9 @@ class FieldGuide:
 
     def day_link(self, number, label, classes="text-action"):
         return link("#" + self.day_id(number), label, classes)
+
+    def day_reference(self, number, fmt="看第 {} 天"):
+        return f'<a class="text-action" href="#{self.day_id(number)}">{day_label(number, fmt)}</a>'
 
     def evidence(self, item):
         return join(
@@ -226,7 +290,8 @@ class FieldGuide:
     def image(self, key, cover=False, caption_name=True):
         record = self.art[key]
         self.embedded_art.add(key)
-        address = self.asset_url(self.art_path(record["file"]))
+        path = self.art_path(record["file"])
+        address = self.asset_url(self.thumbnail(path) if self.lite else path)
         attrs = 'fetchpriority="high"' if cover else 'loading="lazy" decoding="async"'
         art = f'<img src="{address}" alt="{quoted(record["alt"])}" {attrs}>'
         credit = link(record["reference"], record.get("reference_label", "实拍参考"),
@@ -274,31 +339,38 @@ class FieldGuide:
                 if places else ""
             )
             rows.append(
-                f'<li><strong class="field-step-name">{quoted(step["label"])}</strong>'
-                f'<div>{paragraph(step["detail"])}{links}</div></li>'
+                f'<li><strong class="field-step-name">{plan_text(step["label"])}</strong>'
+                f'<div>{plan_paragraph(step["detail"])}{links}</div></li>'
             )
         return f'<ol class="field-steps" role="list" aria-label="{label}">{"".join(rows)}</ol>' if rows else ""
 
     def stops(self):
         return join(
             f'<a href="#{self.day_id(first)}"><strong>{name}</strong>'
-            f'<span class="trip-meta"><span>第 {first}–{last} 天</span><span>{area} · {nights} 晚</span></span>'
+            f'<span class="trip-meta">{self.city_dates(first, last)}'
+            f'{variant(f"{area} · {nights} 晚", f"{area} · {nights + (first == 4)} 晚")}</span>'
             f'<span class="trip-stop-note">{quoted(note)}</span></a>'
             for (name, area, nights, first, last, _, _), note in zip(CITIES, STAY_NOTES)
         )
 
     def day_tabs(self):
         return join(
-            f'<a href="#{self.day_id(number)}" data-day-select="{number}" aria-label="第 {number} 天 {quoted(day["label"])}">'
-            f'<b>{number:02d}</b><span class="day-dot" aria-hidden="true"></span>'
+            f'<a href="#{self.day_id(number)}" data-day-select="{number}" data-day-name="{quoted(day["label"])}"'
+            f' aria-label="第 {6 if number == EXTRA_KEY else number} 天 {quoted(day["label"])}"'
+            f'{" hidden" if number == EXTRA_KEY else ""}>'
+            f'<b>{day_label(number, "{:02d}")}</b><span class="day-dot" aria-hidden="true"></span>'
             f'<span class="day-label">{quoted(DAY_INDEX_LABELS.get(day["label"], day["label"]))}</span></a>'
-            for number, day in enumerate(self.days, 1)
+            for number, day in self.calendar
         )
+
+    @staticmethod
+    def city_dates(first, last):
+        return variant(f"第 {first}–{last} 天", f"第 {first + (first >= 6)}–{last + (last >= 5)} 天")
 
     def chapters(self):
         return join(
             f'<aside class="city-chapter" id="{anchor}" data-city-chapter="{first}" data-last="{last}">'
-            f'<details class="sheet"><summary>{name} · {area} {nights} 晚</summary>'
+            f'<details class="sheet"><summary>{name} · {variant(f"{area} {nights} 晚", f"{area} {nights + (first == 4)} 晚")}</summary>'
             f'<div class="sheet-body"><h3>{quoted(scene["title"])}</h3>{paragraph(scene["summary"])}'
             f'{link(place_url(hotel), "查住宿地址", "chapter-hotel")}</div></details></aside>'
             for (name, area, nights, first, last, anchor, hotel), scene in zip(CITIES, self.trip["scenes"])
@@ -313,20 +385,23 @@ class FieldGuide:
             locations.append(
                 f'<a class="coast-pin pin-{side}" href="#{self.photo_id(day)}" data-stop="{key}" '
                 f'data-x="{x:.4f}" data-y="{y:.4f}" style="--pin-x:{x:.4f}%;--pin-y:{y:.4f}%" '
-                f'aria-label="{name} · {dates}"><span>{name}</span></a>'
+                f'data-pin-day="{day}" aria-label="{name} · {dates}"><span>{name}</span></a>'
             )
         return join(locations)
 
     def atlas_pages(self):
+        arts = dict(enumerate(DAY_ART, 1))
+        arts[EXTRA_KEY] = ("half-moon-coast", "weihai", "half-moon")
         return join(
             f'<article class="atlas-page" id="{self.photo_id(number)}" data-atlas-day="{number}" data-map-stop="{region}" '
-            f'aria-label="第 {number} 天 · {quoted(self.art[key]["name"])}">'
+            f'data-atlas-title="{quoted(self.art[key]["name"])}" aria-label="{quoted(day["label"])}"'
+            f'{" hidden" if number == EXTRA_KEY else ""}>'
             f'{self.image(key, caption_name=False)}'
-            f'<div class="atlas-caption"><div><p class="day-meta">第 {number} 天 · {quoted(DAY_INDEX_LABELS.get(day["label"], day["label"]))}</p>'
+            f'<div class="atlas-caption"><div><p class="day-meta">{day_label(number)} · {quoted(DAY_INDEX_LABELS.get(day["label"], day["label"]))}</p>'
             f'<h4>{quoted(self.art[key]["name"])}</h4></div>'
             f'<div class="atlas-links">{self.day_link(number, "看当天安排")}'
-            f'{link(place_url(place) + f"?day={number - 1}", "查图中地点")}</div></div></article>'
-            for number, ((key, region, place), day) in enumerate(zip(DAY_ART, self.days), 1)
+            f'{link(place_url(place), "查图中地点")}</div></div></article>'
+            for number, day in self.calendar for key, region, place in (arts[number],)
         )
 
     def scenes(self):
@@ -337,9 +412,9 @@ class FieldGuide:
             cards.append(
                 f'<article class="scene-card" id="scene-{art}" data-scene-day="{number}">'
                 f'{self.image(art, caption_name=False)}<div class="scene-copy">'
-                f'<p class="day-meta">{city} · 第 {number} 天</p><h3>{name}</h3><div class="scene-links">'
+                f'<p class="day-meta">{city} · {day_label(number)}</p><h3>{name}</h3><div class="scene-links">'
             f'{link(place_url(place), "地点详情")}'
-            f'{link("#" + self.event_id(item), f"去第 {number} 天行程")}</div></div></article>'
+            f'<a class="text-action" href="#{self.event_id(item)}">{day_label(number, "去第 {} 天行程")}</a></div></div></article>'
             )
         return join(cards)
 
@@ -392,8 +467,8 @@ class FieldGuide:
         return (
             f'<details class="fallback" id="{anchor}"><summary>{quoted(option["title"])}</summary>'
             f'<div class="fallback-body"><p class="condition">{quoted(option["trigger"])}</p>{destination}'
-            f'{self.field_steps(option, "改线步骤")}{paragraph(option["detail"], "activity-context")}'
-            f'{paragraph(option.get("cost_note", ""), "muted")}{continuation}{self.actions(option)}</div></details>'
+            f'{self.field_steps(option, "改线步骤")}{plan_paragraph(option["detail"], "activity-context")}'
+            f'{plan_paragraph(option.get("cost_note", ""), "muted")}{continuation}{self.actions(option)}</div></details>'
         )
 
     def activity(self, item):
@@ -406,13 +481,35 @@ class FieldGuide:
         details = f'<p class="elapsed">{item_clocks(item, " – ")}</p>' if item.get("end") else ""
         status = '<small class="sample">示例</small>' if title.startswith("示例航段") or "参考窗口" in title else ""
         short_title = activity_label(item)
+        share = ""
+        if item["id"] == "d5-back":
+            share = self.meeting_button(5, "liugong-pier", "14:30", "回船会合目标，按当天末船可提前")
+        elif item["id"] == "d7-return":
+            share = self.meeting_button(7, "pl-pickup", "16:00", "蓬莱返城上车")
         return (
             f'<details class="activity" id="{self.event_id(item["id"])}">'
             f'<summary>{clock_face(clock) if clock else "<span></span>"}<span>{quoted(short_title)}{status}</span></summary>'
-            f'<div class="activity-body">{details}{self.connections(item)}{deadline}{self.field_steps(item)}'
-            f'{paragraph(item.get("detail", ""), "activity-context")}'
-            f'{self.actions(item)}</div></details>'
+            f'<div class="activity-body">{details}{self.connections(item)}{deadline}{self.meal_hint(item["id"])}{self.field_steps(item)}'
+            f'{plan_paragraph(item.get("detail", ""), "activity-context")}'
+            f'{share}{self.actions(item)}</div></details>'
         )
+
+    def meeting_button(self, day, place_id, clock, note, actual_return=False):
+        place = self.places[place_id]
+        navigation = place["links"][0]["url"]
+        details = json.dumps({"day": str(day), "clock": clock, "name": place["name"], "note": note,
+                              "address": place["address"], "map": navigation, "return": actual_return},
+                             ensure_ascii=False, separators=(",", ":"))
+        return (
+            f'<button type="button" class="text-action copy-meeting js-only" data-meeting="{quoted(details)}">'
+            f'<span data-copy-label>复制集合点</span><span class="sr-only"> · {quoted(note)}</span></button>'
+        )
+
+    def day_meeting(self, number):
+        item_id, place, note = DAY_MEETINGS[number - 1]
+        day, item = self.activities[item_id]
+        clock = event_time(item_start(item), day).strftime("%H:%M")
+        return self.meeting_button(number, place, clock, note, number == len(self.days))
 
     def schedule(self, number, day):
         day_id = self.day_id(number)
@@ -431,26 +528,32 @@ class FieldGuide:
                     if option.get("decision_item_id") == item["id"]
                 )
             stages.append(f'<div class="day-stage" id="{anchor}">{heading}{"".join(rows)}</div>')
-        jumps = f'<nav class="stage-jumps" aria-label="第 {number} 天各段">{"".join(stage_tabs)}</nav>' if stage_tabs else ""
+        jumps = (f'<nav class="stage-jumps" data-stage-day="{number}" aria-label="第 {number} 天各段">'
+                 f'{"".join(stage_tabs)}</nav>') if stage_tabs else ""
         alternatives = join(self.fallback(option, number, idx) for idx, option in choices if not option.get("decision_item_id"))
         forecast = ""
+        ferry_times = ""
         if number == 5:
-            ferry = (("d5-check", "查船班"), ("d5-board", "到大陆码头"), ("d5-back", "岛上会合目标"))
+            ferry = (("d5-check", "查船班的时间"), ("d5-board", "到大陆码头"), ("d5-back", "岛上会合目标"))
             periods = join(
                 f'<a href="#{self.event_id(key)}">{clock_face(item_start(self.activities[key][1]))}<span>{label}</span></a>'
                 for key, label in ferry
             )
-            forecast = f'<nav class="ferry-times" aria-label="刘公岛登船时刻">{periods}</nav>'
+            fallback = next(idx for idx, option in choices if option.get("decision_item_id") == "d5-check")
+            official = citation(self.sources["wh-boat"]["url"], "查官方船班", "text-action")
+            forecast = (f'<nav class="ferry-links" aria-label="刘公岛船班与备选">{official}'
+                        f'{link(f"#{day_id}--fallback-{fallback}", "停航怎么走")}</nav>')
+            ferry_times = f'<nav class="ferry-times" aria-label="刘公岛登船时刻">{periods}</nav>'
         if number == len(self.days):
             forecast = link(f"#field-{self.key}--event-{self.route['return_item_id']}", "打开机场时限与返程试算", "button primary")
         stay = f'<p class="day-stay">住宿 {self.place_link(day["stay_id"])}</p>' if day.get("stay_id") else ""
-        place_list = link(f"#place-lookup?day={number - 1}", "查当天地址", "text-action day-places")
+        place_list = link(f"#place-lookup?on={number}", "查当天地址", "text-action day-places")
         meta = " · ".join(day[key] for key in ("area", "pace") if day.get(key))
         day_story = paragraph(day.get("story", ""), "day-story")
         decision, item_id, action = DAY_DECISIONS[number - 1]
         guidance = (
             f'<details class="day-guidance" open><summary><h4>{quoted(decision)}</h4></summary>'
-            f'{paragraph(day.get("focus", ""), "day-focus")}{link("#" + self.event_id(item_id), action)}</details>'
+            f'{plan_paragraph(day.get("focus", ""), "day-focus")}{link("#" + self.event_id(item_id), action)}</details>'
         )
         expand = (
             f'<button class="detail-toggle js-only" type="button" data-day-expand '
@@ -459,13 +562,12 @@ class FieldGuide:
         return (
             f'<article class="day-page" id="{day_id}" data-day-page="{number}" '
             f'data-scenery="{DAY_ART[number - 1][0]}" data-day-label="{quoted(DAY_INDEX_LABELS.get(day["label"], day["label"]))}" aria-labelledby="{day_id}-title">'
-            f'<div class="day-brief"><header class="day-heading"><p class="day-meta">第 {number} 天 <span>{quoted(meta)}</span></p>'
-            f'<h3 id="{day_id}-title">{quoted(day["title"])}</h3></header>'
-            f'{guidance}{forecast}</div>'
-            f'<div class="day-route"><div class="day-controls">{expand}{place_list}</div>'
+            f'<div class="day-brief"><header class="day-heading"><p class="day-meta">{day_label(number)} <span class="day-pace">{quoted(meta)}</span></p>'
+            f'<h3 id="{day_id}-title">{quoted(day["title"])}</h3></header></div>'
+            f'<div class="day-route">{forecast}<div class="day-controls">{place_list}{self.day_meeting(number)}{expand}</div>'
             f'{jumps}<div class="day-schedule" id="{day_id}--schedule">{"".join(stages)}</div>'
             f'{alternatives}{self.clock_strip(number, day)}{self.day_options(number)}</div>'
-            f'<div class="day-companion">{day_story}{self.day_illustration(number)}{stay}</div></article>'
+            f'<div class="day-companion">{ferry_times}{guidance}{day_story}{self.day_illustration(number)}{stay}</div></article>'
         )
 
     def day_illustration(self, number):
@@ -503,13 +605,70 @@ class FieldGuide:
             for clock, title, place_id, detail in extra["stages"]
         )
         return (
-            '<section class="longer-route" id="extra-day" data-scenery="weihai" aria-labelledby="extra-day-title">'
-            '<div><p class="day-meta">可选第 6 天 · 9 天 8 晚</p>'
+            '<section class="longer-route" id="extra-day" data-day-page="extra" data-day-label="威海多留一天" '
+            'data-scenery="weihai" aria-labelledby="extra-day-title">'
+            '<div><p class="day-meta">第 6 天 · 9 天 8 晚</p>'
             f'<h3 id="extra-day-title">{quoted(extra["title"])}</h3>{paragraph(extra["intro"])}'
             f'<div class="longer-sights">{previews}</div></div>'
-            f'<div><ol>{rows}</ol><p class="longer-planning">{quoted(extra["planning"])}</p>'
+            f'<div><div class="day-controls">{link("#place-lookup?on=extra", "查当天地址", "text-action day-places")}'
+            f'{self.meeting_button(EXTRA_KEY, "half-moon", "08:30", "半月湾沙滩入口")}</div>'
+            f'<ol>{rows}</ol>{self.extra_meal_hints()}<p class="longer-planning">{quoted(extra["planning"])}</p>'
             f'<nav class="longer-next" aria-label="九天行程后段">{self.day_link(6, "第 7 天 · 芝罘老城")}'
             f'{self.day_link(7, "第 8 天 · 蓬莱")}{self.day_link(8, "第 9 天 · 返程")}</nav></div></section>'
+        )
+
+    def meal_venue(self, key):
+        venue = self.venues[key]
+        place = self.places.get(venue.get("place"), {})
+        name = venue.get("name") or place["name"]
+        address = venue.get("address") or place["address"]
+        navigation = venue.get("map")
+        if not navigation and place:
+            navigation = place["links"][0]["url"]
+        if not navigation:
+            query = urlencode({"keyword": name, "city": venue["city"], "src": "jiaodong-roadbook", "callnative": 0})
+            navigation = "https://uri.amap.com/search?" + query
+        map_label = "看所在位置" if venue.get("place") in ("tfu", "ynt", "liugong-pier") else "地图查店"
+        source = citation(venue["source"], "门店资料")
+        actions = citation(navigation, map_label, "text-action") + source
+        return f'<li><strong>{quoted(name)}</strong>{paragraph(address, "meal-address")}<div class="food-actions">{actions}</div></li>'
+
+    def meal_hint(self, item_id):
+        meal = self.meals.get(item_id)
+        if not meal:
+            return ""
+        dishes = join(link("#dish-" + key, self.dish_names[key]) for key in meal["dishes"])
+        dish_links = f'<div class="food-actions meal-dishes">{dishes}</div>' if dishes else ""
+        return (
+            f'<section class="meal-stop" id="meal-{item_id}" aria-labelledby="meal-{item_id}-title">'
+            f'<header><h5 id="meal-{item_id}-title">{quoted(meal["title"])}</h5>'
+            f'<p class="meal-budget"><span>餐费预留</span> {quoted(meal["budget"])}</p></header>'
+            f'{paragraph(meal["approach"], "meal-approach")}'
+            f'<ul class="meal-venues">{join(self.meal_venue(key) for key in meal["venues"])}</ul>'
+            f'{paragraph(meal["order"], "meal-order")}{dish_links}</section>'
+        )
+
+    def extra_meal_hints(self):
+        return join(
+            f'<details class="sheet"><summary>{label}</summary>{self.meal_hint("extra-" + meal)}</details>'
+            for meal, label in (("lunch", "12:15 · 环翠午饭"), ("dinner", "17:30 · 韩乐坊晚饭"))
+        )
+
+    def meal_index(self, city):
+        stops = []
+        for item_id, meal in self.meals.items():
+            if meal["city"] != city:
+                continue
+            day = self.day_numbers.get(item_id, EXTRA_KEY)
+            date = day_label(day)
+            nine_only = ' data-nine-only hidden' if day == EXTRA_KEY else ""
+            stops.append(
+                f'<li{nine_only}><a href="#meal-{item_id}"><span>{date} · {quoted(meal["period"])}</span>'
+                f'<strong>{quoted(meal["title"])}</strong></a></li>'
+            )
+        return (
+            f'<nav class="meal-index" aria-label="{city}行程餐段"><ul>{join(stops)}</ul></nav>'
+            f'<p class="meal-check">门店资料核对于 {quoted(self.meals_checked_on)}。用时和餐费供排程，营业、桌位与菜价按出发时复核。</p>'
         )
 
     def food(self):
@@ -520,7 +679,7 @@ class FieldGuide:
             day = self.day_numbers[item]
             hour = int(item_start(self.activities[item][1]).partition(":")[0])
             meal = "午饭" if hour < 15 else "晚饭"
-            day_label = f"第 {day} 天{meal}" + (f" · {district}" if district else "")
+            date = day_label(day, "第 {} 天") + quoted(meal + (f" · {district}" if district else ""))
             source = FOOD_EVIDENCE.get(art)
             credit = citation(source[1], source[0]) if source else ""
             if place:
@@ -531,26 +690,27 @@ class FieldGuide:
                 where = citation(f"https://uri.amap.com/search?{query}", f"查蓬莱城区{nearby}", "text-action")
             menus[city].append(
                 f'<article class="food-card" id="food-{art}">'
-                f'{self.image(art, caption_name=False)}<details class="dish-details" id="dish-{art}">'
-                f'<summary><span class="dish-day">{day_label}</span><span class="dish-name">{quoted(dish)}</span></summary>'
+                f'{self.image(art, caption_name=False) if not self.lite or art in FOOD_LEADS else ""}'
+                f'<details class="dish-details" id="dish-{art}">'
+                f'<summary><span class="dish-day">{date}</span><span class="dish-name">{quoted(dish)}</span></summary>'
                 '<div class="food-copy">'
-                f'{paragraph(desc, "dish-description")}<div class="food-actions">'
+                f'{plan_paragraph(desc, "dish-description")}<div class="food-actions">'
                 f'{where}'
-                f'{link("#" + self.event_id(item), f"去第 {day} 天餐段")}'
+                f'<a class="text-action" href="#meal-{item}">{day_label(day, "去第 {} 天餐段")}</a>'
                 f'{credit}</div></div></details></article>'
             )
         return join(
             f'<section class="food-city" data-food-city="{quoted(city)}" '
             f'id="menu-city-{number}" data-scenery="{DAY_ART[CITIES[number - 1][3] - 1][0]}" aria-labelledby="menu-city-{number}-title">'
             f'<header><h3 class="subhead" id="menu-city-{number}-title">{quoted(city)}</h3><span>{len(cards)} 道</span></header>'
-            f'{self.meal_guides(MEAL_GUIDES[number - 1], dishes)}'
+            f'{self.meal_guides(MEAL_GUIDES[number - 1], dishes, self.meal_index(city))}'
             f'<div class="food-city-grid" data-film>{"".join(cards)}</div></section>'
             for number, (city, cards) in enumerate(menus.items(), 1)
         )
 
     @staticmethod
-    def meal_guides(guides, dishes):
-        return '<details class="meal-plan" open><summary class="phone-only">五六人配餐建议</summary><div class="meal-guides">' + join(
+    def meal_guides(guides, dishes, segments):
+        return '<details class="meal-plan" open><summary class="phone-only">按天找餐 · 五六人配餐</summary>' + segments + '<div class="meal-guides">' + join(
             f'<section><p class="meal-area">{quoted(area)}</p><h4>{quoted(title)}</h4>{paragraph(detail)}'
             f'<div class="meal-links">{join(link("#dish-" + key, dishes[key]) for key in dish_keys)}</div></section>'
             for title, area, detail, dish_keys in guides
@@ -575,10 +735,11 @@ class FieldGuide:
             sections.append(
                 f'<article class="city-gallery" id="{anchor}" data-scenery="{DAY_ART[start - 1][0]}" aria-labelledby="{anchor}-title">'
                 f'<header class="city-gallery-intro">{image_link}{self.sight_image(lead, -1, lead=True)}</a>'
-                f'<div><p class="day-meta">第 {start}–{end} 天 · {count} 处可游览</p>'
+                f'<div><p class="day-meta">{self.city_dates(start, end)} · {count} 处可游览</p>'
                 f'<h3 id="{anchor}-title">{name}</h3><p class="city-gallery-heading">{quoted(city["heading"])}</p>'
                 f'{paragraph(city["summary"])}<div class="city-gallery-links">{self.day_link(start, "看这一段的行程")}'
-                f'{link(place_url(hotel), f"住{area} {nights} 晚")}</div>'
+                f'<a class="text-action" href="{place_url(hotel)}">'
+                f'{variant(f"住{area} {nights} 晚", f"住{area} {nights + (start == 4)} 晚")}</a></div>'
                 f'<nav class="city-areas phone-only" aria-label="{name}可游览片区">{areas}</nav></div>'
                 f'</header>{groups}</article>'
             )
@@ -595,7 +756,7 @@ class FieldGuide:
             path = self.art_path(art["file"] if lead else art.get("thumb", art["file"]))
         else:
             path = self.edited_photo_path(photo)
-        if not lead:
+        if not lead or self.lite:
             path = self.thumbnail(path)
         return f'<img src="{self.asset_url(path)}" alt="{quoted(photo["caption"])}" loading="lazy" decoding="async">'
 
@@ -608,15 +769,16 @@ class FieldGuide:
         for place_id, role, time, detail in group["sights"]:
             place = self.places[place_id]
             count = len(self.place_media[place_id])
+            picture = f'<span class="sight-picture">{self.sight_image(place_id, 0)}<span>{count} 幅</span></span>' if not self.lite else ""
             items.append(
                 f'<li id="view-{place_id}" data-sight="{place_id}"><a class="sight-card" href="{place_url(place_id)}">'
-                f'<span class="sight-picture">{self.sight_image(place_id, 0)}<span>{count} 幅</span></span>'
+                f'{picture}'
                 f'<span class="sight-card-title"><strong>{quoted(place["name"])}</strong><i aria-hidden="true">↗</i></span>'
                 f'<span class="sight-use">{quoted(role)} · {quoted(time)}</span>'
                 f'<span class="sight-line">{quoted(detail)}</span></a></li>'
             )
         day = group.get("day")
-        route = self.day_link(day, f"看第 {day} 天") if day else link("#extra-day", "看九天版走法")
+        route = self.day_reference(day) if day else link("#extra-day", "看九天版走法")
         classes = "sight-group extra-sights" if group.get("extra_day") else "sight-group"
         backdrop = DAY_ART[day - 1][0] if day else "weihai"
         return (
@@ -627,9 +789,9 @@ class FieldGuide:
 
     def place_routes(self):
         routes = []
-        for number, day in enumerate(self.days, 1):
-            ordered = []
-            for item in day["items"]:
+        for number, day in self.calendar:
+            ordered = list(EXTRA_STOPS) if number == EXTRA_KEY else []
+            for item in day.get("items", []):
                 start = item_start(item)
                 for place_id, time in (
                     (item.get("from_id"), start),
@@ -649,12 +811,16 @@ class FieldGuide:
                 )
             routes.append(
                 f'<ol class="index-stops" id="place-route-{number}" data-place-route="{number}" '
-                f'aria-label="第 {number} 天计划停靠时刻" tabindex="0" hidden>{"".join(stops)}</ol>'
+                f'tabindex="0" hidden>{"".join(stops)}</ol>'
             )
         return join(routes)
 
     def place_controls(self):
-        options = "".join(f'<option value="{i}">第 {i} 天 · {quoted(day["label"])}</option>' for i, day in enumerate(self.days, 1))
+        options = join(
+            f'<option value="{key}" data-day-name="{quoted(day["label"])}"{" hidden disabled" if key == EXTRA_KEY else ""}>'
+            f'第 {6 if key == EXTRA_KEY else key} 天 · {quoted(day["label"])}</option>'
+            for key, day in self.calendar
+        )
         type_buttons = join(
             f'<button type="button" data-place-filter="{key}" aria-controls="place-results" '
             f'aria-pressed="{str(key == "all").lower()}">{label}</button>'
@@ -678,7 +844,11 @@ class FieldGuide:
         return f'<div class="actions address-actions">{maps}{copy}</div>' if maps or copy else ""
 
     def place(self, place, region):
-        note = paragraph(place.get("note", ""))
+        original_note = place.get("note", "")
+        extended_note = None
+        if place["id"] == "wh-hotel":
+            extended_note = original_note.replace("D4–D5 两晚", "D4–D6 三晚").replace("三间两晚 ¥1,560–2,880", "三间三晚 ¥2,340–4,320")
+        note = plan_paragraph(original_note, nine=extended_note)
         place_id = place["id"]
         sources = self.evidence(place)
         if place_id == "church":
@@ -705,8 +875,12 @@ class FieldGuide:
 
     def media_payload(self):
         photos, groups = {}, {}
-        tiles = {name: index for index, name in enumerate(self.filmstrip["files"])}
+        tiles = {} if self.lite else {name: index for index, name in enumerate(self.filmstrip["files"])}
         for place, records in self.place_media.items():
+            if self.lite:
+                if place not in LITE_PLACES:
+                    continue
+                records = records[:1]
             for index, record in enumerate(records):
                 art_key = record.get("art")
                 key = f"{place}-{index + 1}"
@@ -718,10 +892,10 @@ class FieldGuide:
                     entry["illustration"] = True
                     source = self.art_path(art["file"])
                     if art_key not in self.embedded_art:
-                        entry["src"] = self.asset_url(source)
+                        entry["src"] = self.asset_url(self.thumbnail(source) if self.lite else source)
                 else:
                     source = self.edited_photo_path(record)
-                    entry["src"] = self.asset_url(source)
+                    entry["src"] = self.asset_url(self.thumbnail(source) if self.lite else source)
                     entry.pop("file")
                     entry["illustration"] = True
                 tile = tiles.get(source.relative_to(self.folder / "art").as_posix())
@@ -729,7 +903,7 @@ class FieldGuide:
                     entry["tile"] = tile
                 photos[key] = entry
                 groups.setdefault(place, []).append(key)
-        filmstrip = {
+        filmstrip = None if self.lite else {
             "src": self.asset_url(self.art_path("place-filmstrip.webp")),
             "columns": self.filmstrip["columns"],
             "rows": self.filmstrip["rows"],
@@ -758,13 +932,14 @@ class FieldGuide:
         )
         return (
             '<details class="sheet js-only return-planner" id="return-calculator"><summary>用票面时间算出门</summary>'
-            '<div class="sheet-body"><p class="planner-note">填写烟台实际起飞时间。计算结果使用本地时间，遇到跨日会提示日期。</p>'
+            '<div class="sheet-body"><p class="planner-note">按机票填写烟台起飞时间。计算后更新上面的出门时刻，并记住本机填写的时间和预留分钟数。</p>'
             '<form id="departure-form" class="departure-form">'
             f'<label for="departure">起飞时间 <input id="departure" type="time" name="departure" value="{departure}" required>'
             '</label><div class="actions"><button class="button primary">计算</button>'
             '<button type="reset" class="chip">恢复示例</button></div>'
             f'<details class="planner-buffers"><summary>调整预留时间</summary><div>{buffers}</div></details>'
             '<output id="departure-result" aria-live="polite"></output>'
+            '<a class="text-action" href="#return-times-title" id="return-result-link" hidden>看已更新的返程时限</a>'
             '</form></div></details>'
         )
 
@@ -777,15 +952,17 @@ class FieldGuide:
             f'<li>{link("#" + self.event_id(key), label, "return-point")}</li>'
             for key, label in (("d8-flight", "烟台"), ("d8-rail", "成都天府"), ("d8-home", "自贡"))
         )
-        times = join(f'<div><dt>{label}</dt><dd>{clock_face(stamp)}</dd></div>' for label, stamp in (
-            ("酒店出发", item_start(connection)), ("预计到达", connection["end"]), ("示例起飞", item_start(flight))
+        times = join(f'<div data-return-clock="{key}"><dt>{label}</dt><dd>{clock_face(stamp)}</dd></div>' for key, label, stamp in (
+            ("bags", "酒店出发", item_start(connection)), ("ride", "预计到达", connection["end"]),
+            ("departure", "示例起飞", item_start(flight))
         ))
         addresses = []
         for key, title in (("from_id", "上车点"), ("to_id", "到达点")):
             place = self.places[connection[key]]
             addresses.append(
                 f'<div class="endpoint"><p class="endpoint-role">{title}</p><h4>{self.place_link(place["id"])}</h4>'
-                f'{paragraph(place["address"], "address")}{self.address_actions(place)}</div>'
+                f'{paragraph(place["address"], "address")}{self.address_actions(place)}'
+                f'{self.day_meeting(len(self.days)) if key == "from_id" else ""}</div>'
             )
         limit = clock_face(connection["arrive_by"])
         alternatives = join(
@@ -797,7 +974,8 @@ class FieldGuide:
             '<div class="return-grid"><section class="return-main" aria-labelledby="return-times-title">'
             '<h3 class="subhead" id="return-times-title">航段与时限</h3>'
             f'<div class="return-ticket"><ol aria-label="返程换乘顺序">{route_steps}</ol>'
-            f'<p class="return-limit"><span>{quoted(connection["arrive_label"])}</span><strong>{limit}</strong></p>'
+            f'<p class="return-limit"><span data-return-limit-label>{quoted(connection["arrive_label"])}</span>'
+            f'<strong data-return-limit>{limit}</strong></p>'
             f'<dl class="return-times">{times}</dl><p class="ticket-note">这组钟点按 {clock_face(item_start(flight))} 起飞示例倒推，订票后用实际航班重算。</p></div></section>'
             '<section class="endpoints" id="return-addresses" aria-labelledby="return-addresses-title">'
             '<h3 class="subhead" id="return-addresses-title">接驳地址</h3>'
@@ -828,21 +1006,25 @@ class FieldGuide:
         labels = [(label, key) for label, key, _ in BUDGET_GROUPS]
         if any(row["id"] not in groups for row in rows):
             labels.append(("其他", "other"))
+        extra_only = ' data-nine-only hidden'
         bar = join(
-            f'<span data-budget-share="{key}" style="flex-grow:{amounts[key]}"></span>' for _, key in labels
+            f'<span data-budget-share="{key}" style="flex-grow:{amounts[key]}"{extra_only if key == "extra" else ""}></span>'
+            for _, key in labels
         )
         legend = join(
-            f'<div data-budget-total="{key}"><dt>{label}</dt><dd>¥{amounts[key]:,.0f}</dd></div>' for label, key in labels
+            f'<div data-budget-total="{key}"{extra_only if key == "extra" else ""}><dt>{label}</dt><dd>¥{amounts[key]:,.0f}</dd></div>'
+            for label, key in labels
         )
         numbers = join(
             f'<label><input type="radio" name="budget-people" value="{size}"{" checked" if size == initial else ""}><span>{size} 人</span></label>'
             for size in sizes
         )
         costs = join(
-            f'<li id="budget-{self.key}--{row["id"]}" data-budget-group="{groups.get(row["id"], "other")}"><span>{quoted(row["label"])}</span>'
+            f'<li id="budget-{self.key}--{row["id"]}" data-budget-group="{groups.get(row["id"], "other")}"'
+            f'{extra_only if row == EXTRA_COST else ""}><span>{plan_text(row["label"])}</span>'
             f'<strong>¥{self.row_amount(row, initial)[0]:,.0f}–{self.row_amount(row, initial)[1]:,.0f}</strong>'
-            f'<div>{paragraph(row.get("note", ""))}{self.actions(row)}</div></li>'
-            for row in rows
+            f'<div>{plan_paragraph(row.get("note", ""))}{self.actions(row)}</div></li>'
+            for row in (*rows, EXTRA_COST)
         )
         return (
             '<section class="budget" id="trip-budget" aria-labelledby="budget-title">'
@@ -850,9 +1032,10 @@ class FieldGuide:
             f'<fieldset class="budget-switch js-only"><legend class="sr-only">同行人数</legend>{numbers}</fieldset></header>'
             f'<p id="budget-summary" aria-live="polite">{start_total}</p>'
             f'<p class="budget-caption"><span>人均 <b id="budget-average">¥{low / initial:,.0f}–{high / initial:,.0f}</b></span>'
-            '<span>八天主线 · 人民币估算</span></p>'
+            f'{variant("八天主线 · 人民币估算", "九天方案 · 人民币估算")}</p>'
             f'<p class="budget-bar-label">预算上限构成</p><div class="budget-bar" aria-hidden="true">{bar}</div>'
             f'<dl class="budget-key">{legend}</dl>'
+            '<p class="extra-budget" data-nine-only hidden>已计入威海加住一晚和当天开销，机票及接驳改订价差按实际票面另算。</p>'
             f'<details class="sheet budget-details" id="route-{self.key}--budget"><summary>看每项费用</summary>'
             f'<div class="sheet-body"><ul class="budget-list">{costs}</ul></div></details></section>'
         )
@@ -862,20 +1045,20 @@ class FieldGuide:
         first_steps = join(
             f'<li data-booking-step="{ids[0]}" data-task-count="{len(ids)}">'
             f'<a href="#task-{self.key}--{ids[0]}"><span class="booking-dot" aria-hidden="true"></span>'
-            f'<span><strong>{label}</strong><small>{hint}</small></span>'
+            f'<span><strong>{label}</strong><small>{plan_text(hint)}</small></span>'
             f'<span class="booking-count js-only" aria-label="已完成 0 项，共 {len(ids)} 项">0/{len(ids)}</span></a></li>'
             for label, hint, ids in BOOKING_STEPS
         )
         tasks = join(
             f'<li id="task-{self.key}--{task["id"]}"><label>'
             f'<input class="js-only" type="checkbox" data-task-step="{task_steps.get(task["id"], "")}" '
-            f'data-check="{self.key}--{task["id"]}"><span>{quoted(task["label"])}</span></label>'
-            f'{self.field_steps(task)}{paragraph(task["detail"], "activity-context")}{self.actions(task)}</li>'
+            f'data-check="{self.key}--{task["id"]}"><span>{plan_text(task["label"])}</span></label>'
+            f'{self.field_steps(task)}{plan_paragraph(task["detail"], "activity-context")}{self.actions(task)}</li>'
             for task in self.route["tasks"]
         )
         tips = join(
             f'<details class="sheet"><summary>{quoted(tip["title"])}</summary><div class="sheet-body">'
-            f'{paragraph(tip["text"])}{self.actions(tip)}</div></details>'
+            f'{plan_paragraph(tip["text"])}{self.actions(tip)}</div></details>'
             for tip in self.spec["tips"] if tip["category"] in ("季节", "交通", "住宿", "途中")
         )
         size = len(self.route["tasks"])
@@ -917,6 +1100,24 @@ class FieldGuide:
         )
         return f'<h3>据实拍生成的插图</h3><ul class="source-credits">{"".join(credits)}</ul><h3>出行原始资料</h3><ol class="list-sources">{verified}</ol>'
 
+    def offline_options(self):
+        if not self.downloads:
+            return "", ""
+        shortcut = link("#offline-downloads", "保存离线版")
+        downloads = join(
+            f'<a class="text-action" href="{path}" download="胶东海岸路书-{label}.html">'
+            f'<strong>{label}</strong><span>{size / 1_000_000:.1f} MB · {detail}</span></a>'
+            for (path, size), (label, detail) in zip(self.downloads, (
+                ("轻量版", "每日路线、地址和精选插图"),
+                ("全图版", "含各地点的多视角图集"),
+            ))
+        )
+        options = (
+            '<details class="sheet offline-downloads" id="offline-downloads"><summary>选择离线版本</summary>'
+            f'<div class="offline-options">{downloads}</div></details>'
+        )
+        return shortcut, options
+
     def render(self):
         snapshot = deepcopy(self.spec)
         snapshot["trip"].pop("cover", None)
@@ -925,6 +1126,10 @@ class FieldGuide:
             day.pop("photo", None)
         snapshot["nearby_sights"] = {
             day: [row[0] for row in rows] for day, rows in self.sights["day_choices"].items()
+        }
+        snapshot["extra_day"] = {
+            "main": [place for place, _ in EXTRA_STOPS], "alternate": ["maotou-hill", "wh-museum"],
+            "budget": EXTRA_COST,
         }
         snapshot["tips"] = [tip for tip in snapshot["tips"] if tip["category"] not in ("使用", "图源")]
         texture = self.asset_url(self.folder / "art" / "navigation.webp")
@@ -942,14 +1147,21 @@ class FieldGuide:
         coast = json_for_script({"window": MAP_WINDOW, "coast": self.coastline})
         title = quoted(self.trip["title"])
         cover_title = title.replace("沿着胶东海岸", "<span>沿着</span>胶东海岸")
-        preload, offline = "", ""
-        if self.offline_href:
+        preload = ""
+        if self.downloads:
             cover_source = self.asset_url(self.art_path(self.art["qingdao"]["file"]))
             preload = f'<link rel="preload" as="image" href="{quoted(cover_source)}" fetchpriority="high">'
-            offline = link(self.offline_href, "保存离线版", flags=' download="胶东海岸八日.html"')
+        offline, offline_options = self.offline_options()
         prep, prep_tips = self.prep()
         return template.substitute(
             title=title, cover_title=cover_title, intro=quoted(self.trip["summary"]), preload=preload, offline=offline,
+            edition=' data-edition="lite"' if self.lite else "",
+            offline_options=offline_options, edition_note="<span>轻量离线版</span>" if self.lite else "",
+            trip_duration=variant("8 天 7 晚", "9 天 8 晚"),
+            cover_action=variant("看八天行程", "看九天行程"),
+            city_nights=variant("青岛 3 晚 · 威海 2 晚 · 烟台 2 晚", "青岛 3 晚 · 威海 3 晚 · 烟台 2 晚"),
+            lodging_nights=variant("3 间 × 7 晚", "3 间 × 8 晚"),
+            return_day=day_label(len(self.days), "看第 {} 天"),
             notice=quoted(self.trip["notice"]), styles=styles, script=script,
             hero=self.image("qingdao", cover=True), stops=self.stops(), days=self.day_tabs(), chapters=self.chapters(),
             atlas=self.atlas_pages(), pins=self.map_pins(), coast=coast, scenes=self.scenes(),

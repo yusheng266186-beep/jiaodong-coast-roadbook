@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN"$edition>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -32,11 +32,11 @@
     <section class="cover" data-guide-view="home" aria-labelledby="trip-title">
       <div class="cover-spread">
         <div class="cover-copy shell">
-          <p class="cover-meta">自贡往返 <span>8 天 7 晚</span><span>5–6 人</span></p>
+          <p class="cover-meta">自贡往返 $trip_duration<span>5–6 人</span>$edition_note</p>
           <h1 id="trip-title">$cover_title</h1>
           <p class="cover-intro">$intro</p>
           <div class="cover-actions">
-            <a class="button primary" href="#routes">看八天行程</a>
+            <a class="button primary" href="#route-coast--day-1">$cover_action</a>
             <a class="cover-link" href="#places">看三城地点</a>
             <a class="cover-link cover-extra" href="#extra-day">九天怎么走</a>
           </div>
@@ -55,7 +55,7 @@
         <header class="chapter-head">
           <div>
             <h2 class="chapter-title" id="routes-title"><span class="motif chapter-mark motif-land" aria-hidden="true"></span>沿海行程</h2>
-            <p class="chapter-deck">青岛 3 晚 · 威海 2 晚 · 烟台 2 晚</p>
+            <p class="chapter-deck">$city_nights</p>
           </div>
           <nav class="chapter-actions" aria-label="行程速查">
             <a class="text-action" href="#route-summary">地图与图册</a>
@@ -63,7 +63,13 @@
           </nav>
         </header>
         <div class="day-navigation">
-          <p class="day-current js-only" id="day-current"><span>第 1 天</span> <strong>飞抵青岛</strong></p>
+          <div class="day-toolbar js-only">
+            <p class="day-current" id="day-current"><span>第 1 天</span> <strong>飞抵青岛</strong></p>
+            <nav class="plan-switch" aria-label="行程天数">
+              <a href="#route-coast--day-1?plan=8" data-plan-select="8" aria-current="true">8 天</a>
+              <a href="#extra-day?plan=9" data-plan-select="9">9 天</a>
+            </nav>
+          </div>
           <nav class="day-nav" aria-label="选择行程日期">$days</nav>
         </div>
         <details class="route-summary sheet" id="route-summary">
@@ -184,11 +190,12 @@
             $offline
           </nav>
         </header>
+        $offline_options
         $prep
         <div class="prep-cover">
           <div class="prep-cover-copy">
             <dl class="prep-facts">
-              <div><dt>三城住宿</dt><dd>3 间 × 7 晚</dd></div>
+              <div><dt>三城住宿</dt><dd>$lodging_nights</dd></div>
               <div><dt>带大件行李接驳</dt><dd>优先分两车</dd></div>
             </dl>
             <p class="trip-notice">$notice</p>
@@ -206,7 +213,7 @@
           <nav class="chapter-actions" aria-label="返程速查">
             <a class="text-action phone-only" href="#return-addresses">接驳地址</a>
             <a class="text-action phone-only js-only" href="#return-calculator">出门试算</a>
-            <a class="text-action" href="#route-coast--day-8">看第 8 天</a>
+            <a class="text-action" href="#route-coast--day-8">$return_day</a>
           </nav>
         </header>
         $returning
@@ -274,6 +281,13 @@
       </div>
       <a class="image-source" id="viewer-source" target="_blank" rel="noopener noreferrer">实拍参考</a>
     </div>
+  </dialog>
+  <dialog class="share-viewer" id="meeting-share" aria-labelledby="meeting-share-title">
+    <header class="place-viewer-head">
+      <h2 id="meeting-share-title">复制集合信息</h2>
+      <form method="dialog"><button type="submit" class="round-action viewer-close" aria-label="关闭"></button></form>
+    </header>
+    <textarea readonly rows="7" aria-label="时刻、地点和地图链接"></textarea>
   </dialog>
   <script type="application/json" id="itinerary-data">$data</script>
   <script type="application/json" id="place-media-data">$place_media</script>

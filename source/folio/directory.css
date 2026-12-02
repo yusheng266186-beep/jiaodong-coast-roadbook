@@ -553,6 +553,7 @@
 [data-budget-share="food"],[data-budget-total="food"] { --budget-color: #a55c44; }
 [data-budget-share="tickets"],[data-budget-total="tickets"] { --budget-color: #716188; }
 [data-budget-share="buffer"],[data-budget-total="buffer"] { --budget-color: #9c763c; }
+[data-budget-share="extra"],[data-budget-total="extra"] { --budget-color: #687a38; }
 .budget-key {
   display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr));

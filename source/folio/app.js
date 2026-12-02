@@ -7,13 +7,20 @@
   const cover = document.querySelector(".cover-spread");
   const phoneLayout = matchMedia("screen and (max-width: 700px)");
   const dayPages = Array.from(document.querySelectorAll("[data-day-page]"));
+  const allDays = dayPages.map(page => page.dataset.dayPage);
+  const daysByKey = new Map(dayPages.map(page => [page.dataset.dayPage, page]));
   const dayRail = document.querySelector(".day-nav");
   const dayNavigation = dayRail.parentElement;
   const dayCurrent = document.getElementById("day-current");
-  const dayTabs = Array.from(document.querySelectorAll("[data-day-select]"));
+  const dayTabs = new Map([...document.querySelectorAll("[data-day-select]")].map(tab => [tab.dataset.daySelect, tab]));
+  const planTabs = [...document.querySelectorAll("[data-plan-select]")];
+  const planText = [...document.querySelectorAll("[data-plan-eight][data-plan-nine]")];
+  const planLinks = new Map([...document.querySelectorAll('a[href^="#"]:not([data-plan-select], [data-clock-link])')]
+    .map(link => [link, link.getAttribute("href")]));
   const routeAtlas = document.getElementById("route-atlas");
   const atlasDetails = routeAtlas.closest("details");
   const atlasPages = Array.from(routeAtlas.querySelectorAll("[data-atlas-day]"));
+  const atlasByDay = new Map(atlasPages.map(page => [page.dataset.atlasDay, page]));
   const atlasSteps = Array.from(routeAtlas.querySelectorAll("[data-atlas-step]"));
   const atlasPosition = document.getElementById("atlas-position");
   const pins = Array.from(routeAtlas.querySelectorAll("[data-stop]"));
@@ -51,6 +58,7 @@
   const canViewPlace = typeof placeViewer.showModal === "function";
   const placeSequence = document.getElementById("place-sequence");
   const placeSequenceDays = Array.from(placeSequence.querySelectorAll("[data-place-route]"));
+  const sequenceByDay = new Map(placeSequenceDays.map(rail => [rail.dataset.placeRoute, rail]));
   const placeSequenceLink = placeSequence.querySelector("a.text-action");
   const placeSequenceTitle = document.getElementById("place-sequence-title");
   const placeSequenceNav = placeSequence.querySelector(".index-route-nav");
@@ -72,7 +80,7 @@
   const placeScenery = sceneryStage(document.getElementById("place-scenery"));
   const navLinks = Array.from(document.querySelectorAll("[data-guide-tab]"));
   const returnAnchor = `field-${route.id}--event-${route.return_item_id}`;
-  const scheduleID = (number) => `route-${route.id}--day-${number}`;
+  const scheduleID = (key) => daysByKey.get(key)?.id;
   const routeBack = document.getElementById("route-back");
   const sectionNames = {home:"封面", routes:"行程", places:"地点", food:"食单", "travel-tools":"行前准备", [returnAnchor]:"返程"};
 
@@ -80,7 +88,9 @@
   const entryFocus = new Map();
   let historyId = Date.now();
   let activeDay;
-  let lookupDay = 1;
+  let activePlan;
+  let calendar = [];
+  let lookupDay = "1";
   let placeKind = "all";
   let activeView;
   let currentLocation;
@@ -117,8 +127,8 @@
     toastTimer = setTimeout(() => { toast.hidden = true; }, 2000);
   }
 
-  function dayAt(number) {
-    return Math.min(route.days.length, Math.max(1, number || 1));
+  function dayNumber(key) {
+    return calendar.indexOf(key) + 1;
   }
 
   function visitIDs(day) {
@@ -133,13 +143,14 @@
     return {main, alternate};
   }
 
-  const visits = route.days.map((day, index) => {
+  const visits = new Map(route.days.map((day, index) => {
     const {main, alternate} = visitIDs(day);
     for (const id of data.nearby_sights[String(index + 1)] || []) {
       if (!main.includes(id) && !alternate.includes(id)) alternate.push(id);
     }
-    return {main, alternate};
-  });
+    return [String(index + 1), {main, alternate}];
+  }));
+  visits.set("extra", data.extra_day);
   const searchTerms = new Map(data.places.map((place) => [
     place.id, keyFor([place.name, place.area, place.address, ...(place.aliases || [])].filter(Boolean).join(" "))
   ]));
@@ -164,7 +175,7 @@
   }
 
   function syncSequenceNav() {
-    const rail = placeSequenceDays[lookupDay - 1];
+    const rail = sequenceByDay.get(lookupDay);
     const limit = rail.scrollWidth - rail.clientWidth;
     placeSequenceNav.hidden = limit <= 1;
     previousStop.disabled = rail.scrollLeft <= 1;
@@ -175,7 +186,7 @@
     const query = keyFor(placeQuery.value.trim());
     const byDate = placeDay.value !== "all";
     const filtered = Boolean(query) || byDate || placeKind !== "all";
-    const {main, alternate} = visits[lookupDay - 1];
+    const {main, alternate} = visits.get(lookupDay);
     const ids = query || !byDate ? [...placeEntries.keys()] : [...main, ...alternate];
     const matches = ids
       .filter(id => !query || searchTerms.get(id)?.includes(query))
@@ -199,10 +210,12 @@
     }
     placeList.append(parked);
     placeSequence.hidden = !byDate || Boolean(query) || placeKind !== "all";
-    for (const sequence of placeSequenceDays) sequence.hidden = Number(sequence.dataset.placeRoute) !== lookupDay;
-    placeSequenceLink.href = "#" + scheduleID(lookupDay);
-    placeSequenceTitle.textContent = `第 ${lookupDay} 天停靠顺序`;
-    for (const button of [previousStop, nextStop]) button.setAttribute("aria-controls", placeSequenceDays[lookupDay - 1].id);
+    for (const sequence of placeSequenceDays) sequence.hidden = sequence.dataset.placeRoute !== lookupDay;
+    placeSequenceLink.href = routeHash("#" + scheduleID(lookupDay));
+    placeSequenceTitle.textContent = `第 ${dayNumber(lookupDay)} 天停靠顺序`;
+    const rail = sequenceByDay.get(lookupDay);
+    rail.setAttribute("aria-label", placeSequenceTitle.textContent);
+    for (const button of [previousStop, nextStop]) button.setAttribute("aria-controls", rail.id);
     syncSequenceNav();
     placeCount.textContent = matches.length + " 处地点";
     placeCount.parentElement.hidden = !filtered;
@@ -349,8 +362,10 @@
       button.addEventListener("click", () => showPlacePhoto(index));
       return button;
     }));
-    filmstrip.style.setProperty("--place-preview-strip", `url("${media.filmstrip.src}")`);
-    filmstrip.style.setProperty("--place-preview-tiles", `${media.filmstrip.columns * 100}% ${media.filmstrip.rows * 100}%`);
+    if (media.filmstrip) {
+      filmstrip.style.setProperty("--place-preview-strip", `url("${media.filmstrip.src}")`);
+      filmstrip.style.setProperty("--place-preview-tiles", `${media.filmstrip.columns * 100}% ${media.filmstrip.rows * 100}%`);
+    }
     placeBack.disabled = false;
     if (!placeViewer.open) {
       placeViewer.showModal();
@@ -371,7 +386,7 @@
   function revealDay() {
     if (!activeDay || dayRail.scrollWidth <= dayRail.clientWidth) return;
     const rail = dayRail.getBoundingClientRect();
-    const tab = dayTabs[activeDay - 1].getBoundingClientRect();
+    const tab = dayTabs.get(activeDay).getBoundingClientRect();
     if (tab.left < rail.left - 1) dayRail.scrollLeft += tab.left - rail.left;
     if (tab.right > rail.right + 1) dayRail.scrollLeft += tab.right - rail.right;
   }
@@ -391,31 +406,90 @@
     }
   }
 
-  function setMapDay(number) {
-    const day = dayAt(number);
-    const atlasPage = atlasPages[day - 1];
+  function setMapDay(key) {
+    if (!calendar.includes(key)) key = "1";
+    const day = dayNumber(key);
+    const atlasPage = atlasByDay.get(key);
     for (const page of atlasPages) page.hidden = page !== atlasPage;
     for (const pin of pins) {
       if (pin.dataset.stop === atlasPage.dataset.mapStop) pin.setAttribute("aria-current", "location");
       else pin.removeAttribute("aria-current");
     }
     routeAtlas.dataset.activeDay = atlasPage.dataset.atlasDay;
-    atlasPosition.textContent = day + " / " + atlasPages.length;
+    atlasPosition.textContent = day + " / " + calendar.length;
     atlasSteps[0].disabled = day === 1;
-    atlasSteps[1].disabled = day === atlasPages.length;
+    atlasSteps[1].disabled = day === calendar.length;
     scheduleReading();
+  }
+
+  function routeHash(href, plan = activePlan) {
+    const [anchor, query = ""] = href.split("?");
+    const params = new URLSearchParams(query);
+    if (!params.has("plan") && (plan === 9 || anchor === "#extra-day" || params.get("on") === "extra")) {
+      params.set("plan", "9");
+    }
+    const suffix = params.toString();
+    return suffix ? anchor + "?" + suffix : anchor;
   }
 
   function parseHash(hash) {
     const [fragment, query = ""] = hash.slice(1).split("?");
     const anchor = decodeURIComponent(fragment);
-    if (anchor === "travel-log" || anchor === "exports") return {id:"travel-tools", day:null};
-    if (anchor === returnAnchor) return {id:anchor, day:8};
-    if (anchor.startsWith(`field-${route.id}--day-`)) return {id:anchor.replace("field-", "route-"), day:null};
-    if (anchor.startsWith(`field-${route.id}--event-`)) return {id:anchor.slice(6), day:null};
-    const storedDay = new URLSearchParams(query).get("day");
-    const day = storedDay !== null && /^\d+$/.test(storedDay) ? dayAt(Number(storedDay) + 1) : null;
-    return {id:anchor === "routes" && day ? scheduleID(day) : anchor, day};
+    const params = new URLSearchParams(query);
+    const storedDay = params.get("day");
+    const oldDay = storedDay !== null && /^\d+$/.test(storedDay) ? String(Math.min(8, Number(storedDay) + 1)) : null;
+    const day = allDays.includes(params.get("on")) ? params.get("on") : oldDay;
+    const plan = params.get("plan") === "9" || anchor === "extra-day" || day === "extra" ? 9 : 8;
+    let id = anchor;
+    if (anchor === "travel-log" || anchor === "exports") id = "travel-tools";
+    if (anchor === "routes" && day) id = scheduleID(day);
+    if (anchor.startsWith(`field-${route.id}--day-`)) id = anchor.replace("field-", "route-");
+    if (anchor !== returnAnchor && anchor.startsWith(`field-${route.id}--event-`)) id = anchor.slice(6);
+    return {id, day, plan};
+  }
+
+  function setPlan(plan) {
+    if (activePlan === plan) return;
+    activePlan = plan;
+    calendar = allDays.filter(key => plan === 9 || key !== "extra");
+    activeDay = null;
+    root.dataset.plan = String(plan);
+    daysByKey.get("extra").hidden = plan !== 9;
+    for (const [day, tab] of dayTabs) {
+      tab.hidden = !calendar.includes(day);
+      tab.setAttribute("aria-label", `第 ${dayNumber(day)} 天 ${tab.dataset.dayName}`);
+    }
+    for (const control of planTabs) {
+      if (Number(control.dataset.planSelect) === plan) control.setAttribute("aria-current", "true");
+      else control.removeAttribute("aria-current");
+    }
+    for (const node of planText) node.textContent = plan === 9 ? node.dataset.planNine : node.dataset.planEight;
+    for (const [control, href] of planLinks) control.setAttribute("href", routeHash(href));
+    for (const option of placeDay.options) {
+      if (!option.dataset.dayName) continue;
+      option.hidden = !calendar.includes(option.value);
+      option.disabled = option.hidden;
+      option.textContent = `第 ${dayNumber(option.value)} 天 · ${option.dataset.dayName}`;
+    }
+    if (!calendar.includes(lookupDay)) {
+      lookupDay = "1";
+      placeDay.value = "all";
+    }
+    for (const pin of pins) {
+      const key = pin.dataset.stop;
+      const dates = key === "qingdao" ? "第 1–3 天" : key === "weihai" ? `第 4–${plan - 3} 天` :
+        key === "yantai" ? `第 ${dayNumber("6")}、${dayNumber("8")} 天` : `第 ${dayNumber("7")} 天`;
+      pin.setAttribute("aria-label", pin.textContent.trim() + " · " + dates);
+    }
+    for (const [day, page] of atlasByDay) page.setAttribute("aria-label", `第 ${dayNumber(day)} 天 · ${page.dataset.atlasTitle}`);
+    for (const nav of document.querySelectorAll("[data-stage-day]")) nav.setAttribute("aria-label", `第 ${dayNumber(nav.dataset.stageDay)} 天各段`);
+    for (const node of document.querySelectorAll("[data-nine-only]")) node.hidden = plan !== 9;
+    setMapDay(routeAtlas.dataset.activeDay);
+    renderPlaces();
+    updateBudget(Number(budget.querySelector("input:checked").value));
+    loadChecks();
+    restorePlanner();
+    measureBars();
   }
 
   function scheduleReading() {
@@ -453,23 +527,22 @@
       }
     }
     const readingLine = section === "routes" ? line + dayNavigation.offsetHeight : cityLine;
-    const scene = sceneryStops.get(section).findLast(stop => stop.getBoundingClientRect().top <= readingLine);
+    const scene = sceneryStops.get(section).findLast(stop => !stop.hidden && stop.getBoundingClientRect().top <= readingLine);
     const atlas = section === "routes" && atlasDetails.open ? routeAtlas.getBoundingClientRect() : null;
     const mapArt = atlas && atlas.bottom > readingLine && atlas.top < innerHeight * .7
-      ? atlasPages[Number(routeAtlas.dataset.activeDay) - 1].querySelector("figure[data-art]").dataset.art
+      ? atlasByDay.get(routeAtlas.dataset.activeDay).querySelector("figure[data-art]").dataset.art
       : null;
     const art = mapArt || scene?.dataset.scenery || views.get(section).dataset.scenery || "oldtown";
     coastScenery(art, () => artImages.get(art)?.src);
     if (section !== "routes") return;
-    const current = dayPages.findLast(page => page.getBoundingClientRect().top <= readingLine);
-    const extra = scene?.id === "extra-day";
-    const day = extra ? 0 : Number(current?.dataset.dayPage || 1);
+    const current = dayPages.findLast(page => !page.hidden && page.getBoundingClientRect().top <= readingLine);
+    const day = current?.dataset.dayPage || "1";
     if (activeDay === day) return;
     activeDay = day;
-    dayCurrent.firstElementChild.textContent = extra ? "九天版" : `第 ${day} 天`;
-    dayCurrent.lastElementChild.textContent = extra ? "威海多留一天" : dayPages[day - 1].dataset.dayLabel;
-    for (const tab of dayTabs) {
-      if (Number(tab.dataset.daySelect) === day) tab.setAttribute("aria-current", "date");
+    dayCurrent.firstElementChild.textContent = `第 ${dayNumber(day)} 天`;
+    dayCurrent.lastElementChild.textContent = daysByKey.get(day).dataset.dayLabel;
+    for (const [key, tab] of dayTabs) {
+      if (key === day) tab.setAttribute("aria-current", "date");
       else tab.removeAttribute("aria-current");
     }
     revealDay();
@@ -482,7 +555,8 @@
   }
 
   function showRouteBack(entry, target) {
-    const destination = target?.querySelector(":scope > .activity-body, :scope > .day-brief, :scope > .place-lookup-body");
+    const destination = target?.matches(".meal-stop") ? target :
+      target?.querySelector(":scope > .activity-body, :scope > .day-brief, :scope > .place-lookup-body");
     routeBack.hidden = !(entry?.from && destination);
     if (!routeBack.hidden) {
       routeBack.textContent = "返回" + sectionNames[entry.from];
@@ -497,7 +571,7 @@
     if (placeDay.value === date && placeQuery.value === query && placeKind === kind) return;
     placeDay.value = date;
     placeQuery.value = query;
-    lookupDay = Number(date) || 1;
+    lookupDay = calendar.includes(date) ? date : "1";
     selectPlaceKind(kind);
     renderPlaces();
   }
@@ -524,7 +598,8 @@
     currentLocation = key;
     cancelAnimationFrame(scrollFrame);
     let destination;
-    try { destination = parseHash(location.hash); } catch { destination = {id:"top"}; }
+    try { destination = parseHash(location.hash); } catch { destination = {id:"top", plan:8}; }
+    setPlan(destination.plan);
     let target = document.getElementById(destination.id || "top");
     if (canViewPlace && target?.matches(".place-card")) {
       if (!placeViewer.open) {
@@ -548,9 +623,9 @@
       return;
     }
     const atlasDay = target?.closest("[data-atlas-day]");
-    if (atlasDay) setMapDay(Number(atlasDay.dataset.atlasDay));
+    if (atlasDay) setMapDay(atlasDay.dataset.atlasDay);
     if (destination.day && ["places", "place-index", lookupAnchor].includes(target?.id)) {
-      lookupDay = destination.day;
+      lookupDay = calendar.includes(destination.day) ? destination.day : "1";
       placeDay.value = String(lookupDay);
       placeQuery.value = "";
       selectPlaceKind("all");
@@ -575,19 +650,22 @@
     } else {
       const card = "view-" + parseHash(location.hash).id.slice(6);
       const fallback = document.getElementById(card) ? card : "place-index";
-      history.replaceState({guide:{id:++historyId}}, "", "#" + fallback);
+      history.replaceState({guide:{id:++historyId}}, "", routeHash("#" + fallback));
       navigate();
     }
   }
 
   function follow(control) {
-    const href = control.dataset.placeLink || control.getAttribute("href");
+    if (Number(control.dataset.planSelect) === activePlan) return true;
+    const exitExtra = control.dataset.planSelect === "8" && activePlan === 9;
+    const href = exitExtra ? "#" + scheduleID(activeDay === "extra" ? "6" : activeDay || "1") + "?plan=8" :
+      routeHash(control.dataset.placeLink || control.getAttribute("href"));
     let id;
     try { ({id} = parseHash(href)); } catch { return false; }
     const target = document.getElementById(id);
     if (!target) return false;
     if (control.matches(".coast-pin") && target.dataset.atlasDay) {
-      setMapDay(Number(target.dataset.atlasDay));
+      setMapDay(target.dataset.atlasDay);
       return true;
     }
     const opensPlace = canViewPlace && target.matches(".place-card");
@@ -607,7 +685,7 @@
       next.overlay = true;
       next.originY = scrollY;
       next.lookup = entry.lookup;
-    } else if (!control.dataset.guideTab) {
+    } else if (!control.matches("[data-guide-tab], [data-day-select], [data-plan-select]")) {
       const section = target.closest("[data-guide-view]")?.dataset.guideView;
       if (section && section !== activeView) next.from = activeView;
     }
@@ -620,7 +698,7 @@
   history.scrollRestoration = "manual";
   routeBack.addEventListener("click", () => history.back());
   if (readStorage(storageKey + ".motion") === "reduced") root.dataset.motion = "reduced";
-  if (matchMedia("screen and (max-width: 365px)").matches) {
+  if (phoneLayout.matches) {
     for (const guidance of document.querySelectorAll(".day-guidance")) guidance.open = false;
   }
   arrangeMealPlans();
@@ -638,13 +716,13 @@
     bars.observe(dayNavigation);
     for (const {nav} of sectionIndexes.values()) bars.observe(nav);
   }
-  setMapDay(1);
   atlasDetails.addEventListener("toggle", scheduleReading);
   for (const button of atlasSteps) {
-    button.addEventListener("click", () => setMapDay(Number(routeAtlas.dataset.activeDay) + Number(button.dataset.atlasStep)));
+    button.addEventListener("click", () => {
+      const index = calendar.indexOf(routeAtlas.dataset.activeDay) + Number(button.dataset.atlasStep);
+      setMapDay(calendar[index]);
+    });
   }
-  renderPlaces();
-  navigate();
   addEventListener("scroll", scheduleReading, {passive:true});
   addEventListener("resize", scheduleReading, {passive:true});
   window.addEventListener("popstate", () => navigate({restore:true}));
@@ -657,6 +735,7 @@
 
   for (const page of dayPages) {
     const button = page.querySelector("[data-day-expand]");
+    if (!button) continue;
     const activities = Array.from(page.querySelectorAll(".activity"));
     function syncExpand() {
       const expanded = activities.every(activity => activity.open);
@@ -728,9 +807,9 @@
   });
   placeLookup.addEventListener("toggle", syncSequenceNav);
   function applyPlaceDate() {
-    const day = Number(placeDay.value);
-    lookupDay = day || 1;
-    const href = day ? `#place-lookup?day=${day - 1}` : "#place-lookup";
+    const day = placeDay.value;
+    lookupDay = day === "all" ? "1" : day;
+    const href = routeHash(day === "all" ? "#place-lookup" : `#place-lookup?on=${day}`);
     history.replaceState(history.state, "", href);
     currentLocation = location.hash + ":" + (history.state?.guide?.id || "");
     renderPlaces();
@@ -754,30 +833,39 @@
   window.addEventListener("resize", syncSequenceNav);
   for (const button of [previousStop, nextStop]) {
     button.addEventListener("click", () => {
-      const rail = placeSequenceDays[lookupDay - 1];
+      const rail = sequenceByDay.get(lookupDay);
       rail.scrollBy({left:Number(button.dataset.indexStep) * rail.clientWidth * .78});
     });
   }
 
   document.addEventListener("click", async (event) => {
-    const button = event.target.closest("button[data-copy]");
+    const button = event.target.closest("button[data-copy], button[data-meeting]");
     if (!button) return;
     const label = button.querySelector("[data-copy-label]");
-    const address = button.dataset.copy;
+    const meeting = button.dataset.meeting && JSON.parse(button.dataset.meeting);
+    let message = button.dataset.copy;
+    if (meeting) {
+      const time = meeting.return && calculatedReturn ? clock(calculatedReturn.ride) : meeting.clock;
+      const qualifier = meeting.return && calculatedReturn ? "票面倒推" : "参考";
+      message = [`第 ${dayNumber(meeting.day)} 天 · ${meeting.note}`, `${qualifier}时刻 ${time}`,
+        meeting.name, meeting.address, meeting.map].join("\n");
+    }
     try {
-      await navigator.clipboard.writeText(address);
+      await navigator.clipboard.writeText(message);
     } catch {
       const selection = document.createElement("textarea");
       selection.className = "sr-only";
-      selection.value = address;
+      selection.value = message;
       const copyHost = button.closest("dialog[open]") || document.body;
       copyHost.append(selection);
       selection.select();
-      const copied = document.execCommand("copy");
-      selection.remove();
+      let copied = false;
+      try { copied = document.execCommand("copy"); } catch {}
+      finally { selection.remove(); }
       button.focus({preventScroll:true});
       if (!copied) {
-        announce("请选择地址文字后复制", button.closest("dialog")?.querySelector("[data-copy-status]"));
+        if (meeting) showMeetingText(button, message);
+        else announce("请选择地址文字后复制", button.closest("dialog")?.querySelector("[data-copy-status]"));
         return;
       }
     }
@@ -786,9 +874,9 @@
     label.textContent = "已复制";
     copyTimers.set(button, setTimeout(() => {
       delete button.dataset.copied;
-      label.textContent = "复制地址";
+      label.textContent = meeting ? "复制集合点" : "复制地址";
     }, 2200));
-    announce("已复制地址", button.closest("dialog")?.querySelector("[data-copy-status]"));
+    announce(meeting ? "已复制时刻、地点和地图链接" : "已复制地址", button.closest("dialog")?.querySelector("[data-copy-status]"));
   });
 
   const items = Array.from(document.querySelectorAll("[data-check]"));
@@ -796,9 +884,10 @@
   const progress = document.getElementById("prep-progress");
   const bookingSteps = Array.from(document.querySelectorAll("[data-booking-step]"));
 
+  const checksKey = () => activePlan === 9 ? storageKey + ".9" : storageKey;
   function records() {
     try {
-      const snapshot = JSON.parse(readStorage(storageKey) || "{}");
+      const snapshot = JSON.parse(readStorage(checksKey()) || "{}");
       return snapshot && typeof snapshot === "object" && !Array.isArray(snapshot) ? snapshot : {};
     } catch {
       return {};
@@ -832,11 +921,10 @@
     const checks = new Set(Array.isArray(record.checks) ? record.checks : []);
     if (target.checked) checks.add(target.dataset.check);
     else checks.delete(target.dataset.check);
-    writeStorage(storageKey, JSON.stringify({tripId:data.trip.id,version:1,...record,checks:[...checks]}));
+    writeStorage(checksKey(), JSON.stringify({tripId:data.trip.id,version:1,...record,checks:[...checks]}));
     updateChecks();
   });
-  loadChecks();
-  window.addEventListener("storage", (event) => { if (event.key === storageKey) loadChecks(); });
+  window.addEventListener("storage", (event) => { if (event.key === checksKey()) loadChecks(); });
 
   const budget = document.querySelector(".budget");
   const budgetShares = Array.from(budget.querySelectorAll("[data-budget-share]"));
@@ -851,7 +939,8 @@
     let low = 0;
     let high = 0;
     const groups = new Map(budgetShares.map(share => [share.dataset.budgetShare, 0]));
-    for (const row of route.budget) {
+    const rows = activePlan === 9 ? [...route.budget, data.extra_day.budget] : route.budget;
+    for (const row of rows) {
       if (row.status === "pending") continue;
       const amount = row.basis === "per_person" ? number : (row.quantity ?? 1);
       const from = Number(row.amount) * amount;
@@ -884,6 +973,17 @@
 
   const planner = document.getElementById("departure-form");
   const result = document.getElementById("departure-result");
+  const limitLabel = document.querySelector("[data-return-limit-label]");
+  const limitTime = document.querySelector("[data-return-limit]");
+  const ticketNote = document.querySelector(".ticket-note");
+  const resultLink = document.getElementById("return-result-link");
+  const ticketRows = [...document.querySelectorAll("[data-return-clock]")];
+  const ticketSamples = [limitLabel, limitTime, ticketNote, ...ticketRows.flatMap(row => [...row.children])]
+    .map(node => [node, [...node.childNodes].map(child => child.cloneNode(true))]);
+  const meterNames = ["entry", "ride", "bags"];
+  const plannerFields = ["departure", ...meterNames];
+  const plannerKey = () => storageKey + ".departure." + activePlan;
+  let calculatedReturn = null;
 
   function clock(minutes) {
     const offset = Math.floor(minutes / 1440);
@@ -893,14 +993,34 @@
     return offset < 0 ? `提前 ${Math.abs(offset)} 天 ${time}` : time;
   }
 
-  planner.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const fields = new FormData(planner);
-    const [hour, minute] = fields.get("departure").split(":").map(Number);
-    const arrival = hour * 60 + minute - Number(fields.get("entry"));
-    const boarding = arrival - Number(fields.get("ride"));
-    const bags = boarding - Number(fields.get("bags"));
-    const steps = [["开始退房取箱", bags], ["酒店出发", boarding], ["最晚到 T2", arrival]];
+  function validDeparture(fields) {
+    return fields && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(fields.departure) &&
+      meterNames.every(name => /^\d{1,4}$/.test(fields[name]) && Number(fields[name]) < 1440);
+  }
+
+  function renderDeparture(fields) {
+    if (!fields) {
+      calculatedReturn = null;
+      for (const [node, children] of ticketSamples) node.replaceChildren(...children.map(child => child.cloneNode(true)));
+      result.replaceChildren();
+      resultLink.hidden = true;
+      return;
+    }
+    const [hour, minute] = fields.departure.split(":").map(Number);
+    const departure = hour * 60 + minute;
+    const arrival = departure - Number(fields.entry);
+    const ride = arrival - Number(fields.ride);
+    const bags = ride - Number(fields.bags);
+    calculatedReturn = {departure, arrival, ride, bags};
+    limitLabel.textContent = "按票面最晚到 T2 航站楼";
+    limitTime.textContent = clock(arrival);
+    for (const row of ticketRows) {
+      const key = row.dataset.returnClock;
+      row.firstElementChild.textContent = {bags:"开始退房取箱", ride:"酒店出发", departure:"票面起飞"}[key];
+      row.lastElementChild.textContent = clock(calculatedReturn[key]);
+    }
+    ticketNote.textContent = "已按本机填写的票面起飞时间倒推。成都落地后的换乘按实际航班和车票核对。";
+    const steps = [["开始退房取箱", bags], ["酒店出发", ride], ["最晚到 T2", arrival]];
     result.replaceChildren(...steps.map(([label, minutes]) => {
       const row = document.createElement("span");
       const value = document.createElement("strong");
@@ -908,8 +1028,51 @@
       row.append(label, value);
       return row;
     }));
+    resultLink.hidden = false;
+    resultLink.href = routeHash("#return-times-title");
+  }
+
+  function restorePlanner() {
+    let fields;
+    try { fields = JSON.parse(readStorage(plannerKey()) || "null"); } catch { fields = null; }
+    if (!validDeparture(fields)) fields = null;
+    for (const key of plannerFields) {
+      const control = planner.elements.namedItem(key);
+      control.value = fields?.[key] ?? control.defaultValue;
+    }
+    renderDeparture(fields);
+  }
+
+  planner.addEventListener("invalid", ({target}) => {
+    const buffers = target.closest(".planner-buffers");
+    if (buffers) buffers.open = true;
+  }, true);
+  planner.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const fields = Object.fromEntries(new FormData(planner));
+    if (!validDeparture(fields)) return;
+    writeStorage(plannerKey(), JSON.stringify(fields));
+    renderDeparture(fields);
   });
-  planner.addEventListener("reset", () => result.replaceChildren());
+  planner.addEventListener("reset", () => {
+    writeStorage(plannerKey(), "");
+    renderDeparture(null);
+  });
+  window.addEventListener("storage", (event) => { if (event.key === plannerKey()) restorePlanner(); });
+
+  const shareFallback = document.getElementById("meeting-share");
+  function showMeetingText(button, message) {
+    if (typeof shareFallback.showModal !== "function") {
+      announce("复制未成功，请从地点详情选择地址后复制");
+      return;
+    }
+    const text = shareFallback.querySelector("textarea");
+    text.value = message;
+    shareFallback.addEventListener("close", () => button.focus({preventScroll:true}), {once:true});
+    shareFallback.showModal();
+    text.focus();
+    text.select();
+  }
 
   let openedForPrint = [];
   window.addEventListener("beforeprint", () => {
@@ -923,4 +1086,5 @@
     openedForPrint = [];
   });
 
+  navigate();
 })();

@@ -340,5 +340,13 @@
     "credit": "青岛同类蒸汽海鲜 · 去哪儿用户实拍参考",
     "original": "https://youimg1.c-ctrip.com/target/10071a0000019b08eE677.jpg",
     "reference_file": "photos/food-refs/pl-steam.webp"
+  },
+  "half-moon-coast": {
+    "file": "stylized-places/half-moon-a.webp",
+    "alt": "半月湾沙滩和弧形岸线",
+    "name": "威海半月湾",
+    "reference": "https://tw.trip.com/travel-guide/attraction/weihai/banyue-wan-beach-24648727",
+    "credit": "Trip.com · 半月湾沙滩实拍参考",
+    "original": "https://ak-d.tripcdn.com/images/1mh6b12000f16vx7q8474.jpg"
   }
 }
